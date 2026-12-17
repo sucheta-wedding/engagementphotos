@@ -1,1342 +1,2736 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Family Photo Finder</title>
-<style>
-:root{--bg:#faf9f6;--card:#fff;--ink:#1f1f1f;--mute:#6b6b6b;--line:#e3e0d8;--accent:#c4552d;--ok:#2d7a4f}
-@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#201f1e;--ink:#eee;--mute:#9a9a96;--line:#333230;--accent:#e8805a;--ok:#5cc38a}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:980px;margin:0 auto;padding:24px 16px 64px}
-.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{font-size:24px;margin:0 0 4px}
-.sub{color:var(--mute);margin:0 0 6px}
-.privacy{color:var(--mute);font-size:12.5px;margin:0 0 18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
-.card h2{font-size:14px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
-label{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
-input[type=text],input[type=password]{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
-select{padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
-button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
-button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-button.small{padding:6px 10px;font-size:13px}
-button:disabled{opacity:.45;cursor:not-allowed}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-details{font-size:13px;color:var(--mute);margin-top:8px}
-details summary{cursor:pointer}
-details ol{margin:6px 0 0;padding-left:20px}
-.selfies{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.selfies img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
-.chip{display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:8px;border:1px dashed var(--line);font-size:12px;color:var(--mute);text-align:center;padding:4px}
-.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:10px 0 6px}
-.bar>div{height:100%;width:0;background:var(--accent);transition:width .15s}
-.status{font-size:13px;color:var(--mute)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:12px}
-.tile{position:relative;cursor:pointer;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);color:inherit}
-.tile .cap{padding:6px 8px;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile b{color:var(--ok)}
-.badge{position:absolute;top:6px;right:6px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;z-index:2}
-.err{color:#c0392b;font-size:13px;margin-top:8px}
-.note{font-size:13px;color:var(--mute);margin-top:8px}
-.banner{background:rgba(196,85,45,.12);border:1px solid var(--accent);border-radius:10px;padding:8px 12px;margin:10px 0;font-size:14px}
-.empty{text-align:center;color:var(--mute);padding:26px 8px}
-input[type=range]{width:220px;accent-color:var(--accent)}
-[hidden]{display:none!important}
-.spin{display:inline-block;width:18px;height:18px;border:2.5px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;vertical-align:middle}
-@keyframes sp{to{transform:rotate(360deg)}}
-#overlay{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}
-.obox{background:var(--card);color:var(--ink);padding:18px 26px;border-radius:12px;display:flex;gap:14px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.35);font-weight:600;max-width:86vw}
-.obox .spin{width:28px;height:28px;flex:none}
-.loading{display:flex;gap:12px;align-items:center;justify-content:center;padding:28px 0;color:var(--mute)}
-.loading .spin{width:26px;height:26px}
-.ph{position:relative;aspect-ratio:1;background:var(--line)}
-.ph .spin{position:absolute;top:50%;left:50%;margin:-9px 0 0 -9px}
-.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .25s}
-.ph img.on{opacity:1}
-.chk{position:absolute;top:6px;left:6px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.35);color:#fff;font-size:15px;line-height:22px;text-align:center;z-index:2}
-.chk.on{background:var(--accent)}
-.chk.on::after{content:'\2713'}
-.dlbar{position:sticky;bottom:0;z-index:5;background:var(--card);padding:10px 0;margin-top:8px;border-top:1px solid var(--line)}
-@media (pointer:coarse){button,select{min-height:44px}.chk{width:30px;height:30px;line-height:26px}.vnav{width:54px!important;height:76px!important}}
-#viewer{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:50;display:flex;flex-direction:column;color:#fff}
-.vtop{display:flex;align-items:center;gap:8px;padding:10px 14px;flex-wrap:wrap}
-.vspace{flex:1}
-.vbtn{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
-.vbtn:disabled{opacity:.5}
-.vtop select{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:8px;padding:8px;font:inherit;max-width:42vw}
-.vtop option{color:#000}
-.vstage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:0;touch-action:pan-y}
-#vimg{max-width:100%;max-height:100%;object-fit:contain;opacity:0;transition:opacity .2s}
-#vimg.on{opacity:1}
-#vspin{position:absolute;width:34px;height:34px;border-color:rgba(255,255,255,.25);border-top-color:#fff}
-.vnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:30px;cursor:pointer;z-index:2}
-.vnav.prev{left:8px}.vnav.next{right:8px}
-.vmsg{min-height:22px;text-align:center;font-size:13px;color:#ddd;padding:0 12px 12px}
-.vmsg a{color:#fff}
-</style>
-<script src="config.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Photo Finder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --ink: #161a3a;
+      --gold: #f6b53b;
+      --ok: #2fa36f;
+      --display: 'Caprasimo', 'Cooper Black', 'Georgia', serif;
+      --body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--body);
+      font-size: 16px;
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--fg);
+      transition: background-color .5s, color .5s
+    }
+
+    body[data-theme=night] {
+      --bg: #161a3a;
+      --fg: #f4f2ec;
+      --muted: #aaadcb;
+      --line: #383e76;
+      --surface: #212756;
+      --tile: #2a3070;
+      --tile2: #353d84;
+      --bad: #ff8fa3
+    }
+
+    body[data-theme=day] {
+      --bg: #eef0f7;
+      --fg: #161a3a;
+      --muted: #5b6086;
+      --line: #d5d9ea;
+      --surface: #fff;
+      --tile: #e2e5f1;
+      --tile2: #f0f2f9;
+      --bad: #c8324d
+    }
+
+    @media (prefers-color-scheme:dark) {
+      body[data-theme=day] {
+        --bg: #10132b;
+        --fg: #eceaf5;
+        --muted: #9b9ec3;
+        --line: #2b3163;
+        --surface: #1a1f45;
+        --tile: #232957;
+        --tile2: #2d3568;
+        --bad: #ff8fa3
+      }
+    }
+
+    [hidden] {
+      display: none !important
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 3px
+    }
+
+    h1,
+    h2,
+    p {
+      margin: 0
+    }
+
+    .display {
+      font-family: var(--display);
+      font-weight: 400;
+      line-height: 1.06;
+      letter-spacing: -.01em
+    }
+
+    /* buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 50px;
+      padding: 0 26px;
+      border-radius: 999px;
+      border: 0;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--gold);
+      color: var(--ink);
+      text-decoration: none;
+      transition: transform .15s, background-color .2s, opacity .2s
+    }
+
+    .btn:hover {
+      background: #ffc454
+    }
+
+    .btn:active {
+      transform: scale(.97)
+    }
+
+    .btn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+      transform: none
+    }
+
+    .btn.line {
+      background: transparent;
+      color: inherit;
+      border: 1.5px solid var(--line)
+    }
+
+    .btn.line:hover {
+      background: rgba(130, 135, 185, .14)
+    }
+
+    .btn.white {
+      background: #fff;
+      color: #1f2350
+    }
+
+    .btn.white:hover {
+      background: #f1f1f6
+    }
+
+    .btn.sm {
+      min-height: 38px;
+      padding: 0 16px;
+      font-size: 14px
+    }
+
+    .btn svg {
+      width: 20px;
+      height: 20px;
+      flex: none
+    }
+
+    .linkbtn {
+      background: none;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      opacity: .8;
+      padding: 8px
+    }
+
+    .linkbtn:hover {
+      opacity: 1
+    }
+
+    /* app bar */
+    .appbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      position: relative
+    }
+
+    .bar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .wordmark {
+      font-family: var(--display);
+      font-size: 21px;
+      white-space: nowrap
+    }
+
+    .wordmark.small {
+      font-size: 19px;
+      opacity: .9
+    }
+
+    .steps {
+      display: flex;
+      gap: 16px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-size: 13px;
+      color: var(--muted)
+    }
+
+    .steps li {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap
+    }
+
+    .steps li::before {
+      content: '';
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--line);
+      transition: all .3s
+    }
+
+    .steps li.done::before {
+      background: var(--gold)
+    }
+
+    .steps li.now {
+      color: var(--fg);
+      font-weight: 700
+    }
+
+    .steps li.now::before {
+      background: var(--gold);
+      box-shadow: 0 0 0 4px rgba(246, 181, 59, .28)
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--gold);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer
+    }
+
+    .menu {
+      position: absolute;
+      right: 20px;
+      top: 60px;
+      background: var(--surface);
+      color: var(--fg);
+      border-radius: 18px;
+      padding: 8px;
+      min-width: 240px;
+      box-shadow: 0 14px 40px rgba(10, 12, 40, .28);
+      z-index: 30
+    }
+
+    .menu .who {
+      padding: 8px 12px 10px;
+      font-size: 14px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .menu button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer
+    }
+
+    .menu button:hover {
+      background: var(--tile2)
+    }
+
+    @media (max-width:560px) {
+      .appbar .wordmark {
+        display: none
+      }
+
+      .appbar {
+        justify-content: space-between;
+        padding: 14px 16px
+      }
+
+      .steps {
+        gap: 12px;
+        font-size: 12.5px
+      }
+    }
+
+    .screen {
+      animation: fadein .4s ease both
+    }
+
+    @keyframes fadein {
+      from {
+        opacity: 0
+      }
+
+      to {
+        opacity: 1
+      }
+    }
+
+    .stage {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 22px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center
+    }
+
+    .stage h1 {
+      font-size: clamp(34px, 9vw, 50px);
+      margin: .35em 0 .45em
+    }
+
+    .lede {
+      color: var(--muted);
+      max-width: 36ch;
+      margin: 0 auto 26px;
+      font-size: 17px
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto
+    }
+
+    .actions .btn {
+      width: 100%
+    }
+
+    .fine {
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 42ch;
+      margin: 24px auto 0
+    }
+
+    .err {
+      color: var(--bad);
+      font-size: 14px;
+      margin-top: 10px;
+      min-height: 0
+    }
+
+    .err:empty {
+      display: none
+    }
+
+    .status {
+      font-size: 13.5px;
+      color: var(--muted)
+    }
+
+    .status:empty {
+      display: none
+    }
+
+    /* login picture: the one drawn moment */
+    .stack {
+      width: min(340px, 84vw);
+      height: auto;
+      margin: 4px 0 0
+    }
+
+    .ring {
+      stroke-dasharray: 164;
+      stroke-dashoffset: 164;
+      animation: draw 1.1s .55s cubic-bezier(.4, .1, .2, 1) forwards
+    }
+
+    @keyframes draw {
+      to {
+        stroke-dashoffset: 0
+      }
+    }
+
+    .wait {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      margin: 8px 0 20px
+    }
+
+    .dots {
+      display: inline-flex;
+      gap: 6px
+    }
+
+    .dots i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold);
+      animation: bob 1s ease-in-out infinite
+    }
+
+    .dots i:nth-child(2) {
+      animation-delay: .15s
+    }
+
+    .dots i:nth-child(3) {
+      animation-delay: .3s
+    }
+
+    @keyframes bob {
+
+      0%,
+      80%,
+      100% {
+        transform: translateY(0);
+        opacity: .5
+      }
+
+      40% {
+        transform: translateY(-6px);
+        opacity: 1
+      }
+    }
+
+    /* selfie viewfinder */
+    .vf {
+      position: relative;
+      width: min(244px, 66vw);
+      aspect-ratio: 1;
+      margin: 20px auto 10px
+    }
+
+    .vf-ring {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg)
+    }
+
+    .vf-ring circle {
+      fill: none;
+      stroke-width: 2.4
+    }
+
+    .vf-ring .track {
+      stroke: var(--line)
+    }
+
+    .vf-ring .arc {
+      stroke: var(--gold);
+      stroke-linecap: round;
+      stroke-dasharray: 62 228;
+      opacity: 0;
+      transform-origin: 50% 50%;
+      transition: opacity .25s
+    }
+
+    .vf.checking .arc {
+      opacity: 1;
+      animation: spinring 1.05s linear infinite
+    }
+
+    .vf.done .arc {
+      opacity: 1;
+      stroke: var(--ok);
+      stroke-dasharray: 290 0;
+      animation: none
+    }
+
+    @keyframes spinring {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    .vf-img {
+      position: absolute;
+      inset: 9%;
+      border-radius: 50%;
+      background: var(--surface) center/cover no-repeat;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center
+    }
+
+    .vf-img svg {
+      width: 72%;
+      opacity: .5
+    }
+
+    .vf.has .vf-img svg {
+      display: none
+    }
+
+    .vf-check {
+      position: absolute;
+      right: 2%;
+      bottom: 2%;
+      width: 27%;
+      opacity: 0;
+      transform: scale(.5);
+      transition: all .3s cubic-bezier(.3, 1.6, .5, 1)
+    }
+
+    .vf-check circle {
+      fill: var(--ok)
+    }
+
+    .vf-check path {
+      fill: none;
+      stroke: #fff;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round
+    }
+
+    .vf.done .vf-check {
+      opacity: 1;
+      transform: scale(1)
+    }
+
+    .vf-text {
+      min-height: 22px;
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 12px
+    }
+
+    .saved {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px
+    }
+
+    .selfies {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center
+    }
+
+    .selfies img {
+      width: 46px;
+      height: 46px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid var(--line)
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 46px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1.5px dashed var(--line);
+      font-size: 13px;
+      color: var(--muted)
+    }
+
+    .adminrow {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px
+    }
+
+    .adminrow label {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 14px;
+      color: var(--muted)
+    }
+
+    /* results */
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 6px 20px 130px
+    }
+
+    .res-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin: 10px 0 18px
+    }
+
+    .res-head h1 {
+      font-size: clamp(30px, 6vw, 42px)
+    }
+
+    .banner {
+      background: var(--gold);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 10px 16px;
+      margin: 0 0 14px;
+      font-weight: 700
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px
+    }
+
+    .toolbar #selAll {
+      margin-left: auto
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--tile);
+      border-radius: 999px;
+      padding: 3px
+    }
+
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color .2s, color .2s
+    }
+
+    .seg button.on {
+      background: var(--surface);
+      color: var(--fg);
+      box-shadow: 0 1px 3px rgba(22, 26, 58, .18)
+    }
+
+    .tune {
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 18px 20px;
+      margin: 0 0 14px;
+      animation: fadein .25s ease both
+    }
+
+    .tune h2 {
+      font-size: 15px;
+      margin-bottom: 10px
+    }
+
+    .tune .ends {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 6px
+    }
+
+    .tune .block+.block {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line)
+    }
+
+    .tune details summary {
+      cursor: pointer;
+      font-weight: 700
+    }
+
+    .tune details>div {
+      margin-top: 12px
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--line)
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 4px solid var(--surface);
+      box-shadow: 0 1px 5px rgba(0, 0, 0, .35);
+      cursor: pointer
+    }
+
+    input[type=range]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 4px solid var(--surface);
+      cursor: pointer
+    }
+
+    .loading {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: center;
+      padding: 34px 0;
+      color: var(--muted)
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 12px;
+      max-width: 44ch;
+      margin: 0 auto
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px
+    }
+
+    @media (min-width:760px) {
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 12px
+      }
+    }
+
+    .tile {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      background: var(--tile)
+    }
+
+    .ph {
+      position: relative;
+      aspect-ratio: 1;
+      overflow: hidden
+    }
+
+    .ph:not(.loaded) {
+      background: linear-gradient(100deg, var(--tile) 30%, var(--tile2) 50%, var(--tile) 70%);
+      background-size: 220% 100%;
+      animation: shim 1.4s linear infinite
+    }
+
+    @keyframes shim {
+      from {
+        background-position: 120% 0
+      }
+
+      to {
+        background-position: -120% 0
+      }
+    }
+
+    /* prints developing: grey and soft, then colour and sharp */
+    .ph img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0;
+      filter: grayscale(1) blur(10px) brightness(1.2);
+      transform: scale(1.06)
+    }
+
+    .ph img.on {
+      opacity: 1;
+      filter: none;
+      transform: none;
+      transition: opacity .35s var(--d, 0ms), filter 1.1s var(--d, 0ms) ease, transform 1.1s var(--d, 0ms) ease
+    }
+
+    .pct {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      background: rgba(22, 26, 58, .72);
+      color: #fff;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      backdrop-filter: blur(4px)
+    }
+
+    .newtag {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--gold);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 11px;
+      border-radius: 6px;
+      padding: 2px 7px
+    }
+
+    .chk {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: rgba(22, 26, 58, .35);
+      color: #fff;
+      font-size: 15px;
+      line-height: 22px;
+      text-align: center;
+      z-index: 2
+    }
+
+    .chk.on {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--ink)
+    }
+
+    .chk.on::after {
+      content: '\2713';
+      font-weight: 800
+    }
+
+    @media (pointer:coarse) {
+      .chk {
+        width: 32px;
+        height: 32px;
+        line-height: 28px
+      }
+
+      .btn.sm {
+        min-height: 44px
+      }
+    }
+
+    .dlbar .btn {
+      padding: 0 20px;
+      white-space: nowrap
+    }
+
+    .dlbar {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      z-index: 20;
+      width: max-content;
+      max-width: calc(100vw - 24px);
+      background: rgba(22, 26, 58, .94);
+      color: #fff;
+      border-radius: 28px;
+      padding: 8px 8px 8px 10px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 34px rgba(10, 12, 40, .4)
+    }
+
+    .dlbar .pillsel {
+      background: rgba(255, 255, 255, .14);
+      color: #fff;
+      border: 0;
+      border-radius: 999px;
+      padding: 0 12px;
+      min-height: 44px;
+      font: inherit
+    }
+
+    .dlbar .pillsel option {
+      color: #000
+    }
+
+    .dlbar .btn.line {
+      color: #fff;
+      border-color: rgba(255, 255, 255, .35)
+    }
+
+    .dlbar .linkbtn {
+      color: #fff
+    }
+
+    .dlprog {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      justify-content: center;
+      font-size: 13px;
+      padding: 2px 10px 4px
+    }
+
+    /* admin */
+    .panel {
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 16px
+    }
+
+    .panel h2 {
+      font-size: 17px;
+      margin-bottom: 12px
+    }
+
+    .panel label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 10px 0 4px
+    }
+
+    .panel details {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px
+    }
+
+    .panel details ol {
+      margin: 6px 0 0;
+      padding-left: 20px
+    }
+
+    input[type=text],
+    input[type=password] {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--fg);
+      font: inherit
+    }
+
+    select {
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: var(--bg);
+      color: var(--fg);
+      font: inherit
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    .bar {
+      height: 8px;
+      background: var(--line);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 12px 0 6px
+    }
+
+    .bar>div {
+      height: 100%;
+      width: 0;
+      background: var(--gold);
+      transition: width .15s
+    }
+
+    .note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px
+    }
+
+    /* camera */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(10, 12, 32, .95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f4f2ec;
+      text-align: center;
+      padding: 20px
+    }
+
+    .cam-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px
+    }
+
+    .cam-circle {
+      width: min(320px, 78vw);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid var(--gold);
+      background: #000
+    }
+
+    .cam-circle video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1)
+    }
+
+    /* viewer */
+    #viewer {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 12, 32, .96);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      color: #fff
+    }
+
+    .vtop {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      flex-wrap: wrap
+    }
+
+    .vspace {
+      flex: 1
+    }
+
+    .vbtn {
+      background: rgba(255, 255, 255, .16);
+      color: #fff;
+      border: 0;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 40px
+    }
+
+    .vbtn:disabled {
+      opacity: .5
+    }
+
+    .vtop select {
+      background: rgba(255, 255, 255, .16);
+      color: #fff;
+      border: 0;
+      border-radius: 999px;
+      padding: 9px 12px;
+      font: inherit;
+      max-width: 42vw
+    }
+
+    .vtop option {
+      color: #000
+    }
+
+    .vstage {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      touch-action: pan-y
+    }
+
+    #vimg {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      opacity: 0;
+      transition: opacity .2s
+    }
+
+    #vimg.on {
+      opacity: 1
+    }
+
+    #vspin {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border: 3px solid rgba(255, 255, 255, .25);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spinring 1s linear infinite
+    }
+
+    .vnav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 46px;
+      height: 66px;
+      border: 0;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .14);
+      color: #fff;
+      font-size: 30px;
+      cursor: pointer;
+      z-index: 2
+    }
+
+    .vnav.prev {
+      left: 8px
+    }
+
+    .vnav.next {
+      right: 8px
+    }
+
+    @media (pointer:coarse) {
+      .vnav {
+        width: 54px;
+        height: 76px
+      }
+    }
+
+    .vmsg {
+      min-height: 22px;
+      text-align: center;
+      font-size: 13px;
+      color: #ddd;
+      padding: 0 12px 12px
+    }
+
+    .vmsg a {
+      color: #fff
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      * {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important
+      }
+
+      .ph img {
+        filter: none;
+        transform: none
+      }
+
+      .ring {
+        stroke-dashoffset: 0
+      }
+    }
+  </style>
+  <script src="config.js"></script>
 </head>
-<body>
-<main>
-<div class="top">
-  <h1>Family Photo Finder</h1>
-  <div id="acct" class="row" hidden></div>
-</div>
-<p class="sub" id="subText">Scan a folder once to build a face index, then find your photos in seconds.</p>
-<p class="privacy" id="privacy"></p>
 
-<div class="card" id="card1">
-  <h2>1 · Drive folder</h2>
-  <label for="folder">Folder link</label>
-  <input type="text" id="folder" placeholder="https://drive.google.com/drive/folders/...">
-  <label for="key">Google API key (saved in this browser only)</label>
-  <input type="password" id="key" placeholder="AIza...">
-  <details>
-    <summary>How to get an API key (about 2 minutes)</summary>
-    <ol>
-      <li>Open console.cloud.google.com and create a project.</li>
-      <li>APIs &amp; Services → Library → enable <b>Google Drive API</b>.</li>
-      <li>APIs &amp; Services → Credentials → Create credentials → <b>API key</b>.</li>
+<body data-theme="night">
+  <header class="appbar" id="appbar" hidden>
+    <div class="bar-left">
+      <span class="wordmark">Photo Finder</span>
+      <button class="btn line sm" id="toAdmin" type="button" hidden>Admin tools</button>
+    </div>
+    <ol class="steps" id="steps" aria-label="Progress">
+      <li data-s="login">Sign in</li>
+      <li data-s="selfie">Selfie</li>
+      <li data-s="results">Photos</li>
     </ol>
-  </details>
-</div>
+    <div id="acct" hidden></div>
+  </header>
 
-<div class="card" id="card2">
-  <h2>2 · Face index (admin)</h2>
-  <div class="status" id="restore" hidden style="margin-bottom:8px"></div>
-  <div class="status" id="adminStats" style="margin-bottom:8px"></div>
-  <div class="row"><input type="file" id="idxfile" accept=".json,application/json" multiple></div>
-  <div class="status" id="idxInfo" style="margin-top:6px">No index loaded yet.</div>
-  <div class="row" style="margin-top:12px">
-    <button id="build">Build / update index</button>
-    <button class="ghost" id="stop" disabled>Stop</button>
-    <button class="ghost" id="checkNew">Check for new photos</button>
-    <button class="ghost" id="dl" disabled>Download index</button>
-    <button class="ghost" id="saveDrive">Save index to Drive</button>
-    <select id="speed">
-      <option value="acc" selected>Accurate (recommended for the index)</option>
-      <option value="bal">Balanced</option>
-      <option value="fast">Fast</option>
-      <option value="turbo">Turbo (may miss small faces)</option>
-    </select>
-  </div>
-  <div class="row" style="margin-top:10px">
-    <span class="status">Only index photos</span>
-    <input type="text" id="from" placeholder="1" style="width:80px">
-    <span class="status">to</span>
-    <input type="text" id="to" placeholder="all" style="width:80px">
-    <span class="status">(optional: split the job across devices, then load all the partial files here to merge them)</span>
-  </div>
-  <div class="bar"><div id="prog"></div></div>
-  <div class="status" id="status">Waiting.</div>
-  <div class="err" id="err"></div>
-  <div class="note" id="modelsNote"></div>
-</div>
+  <main>
+    <!-- 1. sign in -->
+    <section class="screen" id="s-login" hidden>
+      <div class="stage">
+        <span class="wordmark small">Photo Finder</span>
+        <svg class="stack" viewBox="0 0 340 250" role="img" aria-label="Three printed photos, with one face circled">
+          <g transform="rotate(-9 90 130)">
+            <rect x="20" y="30" width="140" height="172" rx="4" fill="#fff" />
+            <rect x="30" y="40" width="120" height="126" fill="#7aa2e8" />
+            <circle cx="90" cy="92" r="20" fill="#2a3470" />
+            <path d="M52 166c4-33 22-45 38-45s34 12 38 45z" fill="#2a3470" />
+          </g>
+          <g transform="rotate(8 255 125)">
+            <rect x="185" y="28" width="140" height="172" rx="4" fill="#fff" />
+            <rect x="195" y="38" width="120" height="126" fill="#f09a8a" />
+            <circle cx="255" cy="90" r="20" fill="#6b2a3a" />
+            <path d="M217 164c4-33 22-45 38-45s34 12 38 45z" fill="#6b2a3a" />
+          </g>
+          <g transform="rotate(-1 170 135)">
+            <rect x="100" y="38" width="140" height="176" rx="4" fill="#fff" />
+            <rect x="110" y="48" width="120" height="130" fill="#7fd1ae" />
+            <circle cx="146" cy="104" r="16" fill="#1f5a45" />
+            <path d="M120 178c3-26 15-35 26-35s24 9 27 35z" fill="#1f5a45" />
+            <circle cx="196" cy="98" r="16" fill="#1f5a45" />
+            <path d="M170 178c3-26 15-35 26-35s24 9 27 35z" fill="#1f5a45" />
+            <circle class="ring" cx="196" cy="98" r="26" fill="none" stroke="#f6b53b" stroke-width="4.5"
+              stroke-linecap="round" transform="rotate(-90 196 98)" />
+          </g>
+        </svg>
+        <h1 class="display">Find yourself in the family photos</h1>
+        <p class="lede">Sign in once and add a selfie. Every photo you are in appears, and next time it is already
+          waiting.</p>
+        <div class="wait" id="loginWait"><span class="dots"><i></i><i></i><i></i></span><span>Checking your
+            sign-in</span></div>
+        <div class="actions" id="loginBody" hidden>
+          <button class="btn white" id="googleBtn" type="button" disabled>
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#EA4335"
+                d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+              <path fill="#4285F4"
+                d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+              <path fill="#FBBC05"
+                d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+              <path fill="#34A853"
+                d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+            </svg>
+            Continue with Google
+          </button>
+          <button class="linkbtn" id="skipLogin" type="button">Continue without signing in</button>
+        </div>
+        <p class="err" id="lerr"></p>
+        <p class="fine" id="privacy"></p>
+      </div>
+    </section>
 
-<div class="card" id="card3">
-  <h2>3 · Your selfie</h2>
-  <div class="row">
-    <input type="file" id="selfie" accept="image/*" multiple>
-    <button class="ghost" id="camBtn" type="button">📷 Take a selfie</button>
-    <button class="ghost" id="clearSelfies" type="button">Clear</button>
-  </div>
-  <div class="status" id="selfieCount">Add 1 to 3 clear, front-facing photos of only you. Different lighting helps.</div>
-  <div id="camBox" hidden style="margin-top:10px">
-    <video id="cam" autoplay playsinline muted style="width:100%;max-width:320px;border-radius:10px;transform:scaleX(-1);background:#000"></video>
-    <div class="row" style="margin-top:8px">
-      <button id="snap" type="button">Capture</button>
-      <button class="ghost" id="camClose" type="button">Close camera</button>
+    <!-- 2. selfie -->
+    <section class="screen" id="s-selfie" hidden>
+      <div class="stage">
+        <h1 class="display">Add a selfie</h1>
+        <p class="lede">Face the light, take off sunglasses, and keep it to just you. One photo is enough.</p>
+        <div class="vf" id="vf">
+          <svg class="vf-ring" viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="track" cx="50" cy="50" r="46" />
+            <circle class="arc" cx="50" cy="50" r="46" />
+          </svg>
+          <div class="vf-img" id="vfImg">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="38" r="17" fill="currentColor" />
+              <path d="M14 100c4-30 18-42 36-42s32 12 36 42z" fill="currentColor" />
+            </svg>
+          </div>
+          <svg class="vf-check" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="12" />
+            <path d="M6.5 12.5l3.6 3.6 7.4-7.6" />
+          </svg>
+        </div>
+        <p class="vf-text" id="vfText" aria-live="polite"></p>
+        <div class="actions">
+          <button class="btn" id="camBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+              <circle cx="12" cy="13" r="3.5" />
+            </svg>
+            Take a selfie
+          </button>
+          <label class="btn line" for="selfie">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 19h14" />
+            </svg>
+            Upload a photo
+          </label>
+          <input type="file" id="selfie" accept="image/*" multiple hidden>
+        </div>
+        <p class="err" id="selfieErr"></p>
+        <div class="saved" id="savedRow" hidden>
+          <div class="selfies" id="selfiePrev"></div>
+          <span class="status" id="selfieCount"></span>
+          <button class="linkbtn" id="clearSelfies" type="button">Start over</button>
+        </div>
+        <div class="adminrow" id="adminFind">
+          <button class="btn sm" id="find" type="button">Find my photos</button>
+          <label id="autoLbl"><input type="checkbox" id="autoupd" checked> Also scan photos added since the index was
+            built</label>
+        </div>
+        <p class="status" id="sstatus" style="margin-top:16px"></p>
+        <p class="err" id="serr"></p>
+      </div>
+    </section>
+
+    <!-- 3. photos -->
+    <section class="screen" id="s-results" hidden>
+      <div class="wrap">
+        <div class="res-head">
+          <div>
+            <h1 class="display" id="resTitle">Your photos</h1>
+            <p class="status" id="fstatus"></p>
+          </div>
+          <button class="btn line sm" id="newSelfie" type="button">Use a different selfie</button>
+        </div>
+        <div class="banner" id="newBanner" hidden></div>
+        <div class="toolbar">
+          <div class="seg" id="seg"><button type="button" data-v="match" class="on">Best match</button><button
+              type="button" data-v="newest">Newest</button></div>
+          <select id="sortBy" hidden>
+            <option value="match">Best match first</option>
+            <option value="newest">Newest first</option>
+          </select>
+          <button class="btn line sm" id="tuneBtn" type="button" aria-expanded="false">Fine-tune</button>
+          <button class="linkbtn" id="selAll" type="button" disabled>Select all</button>
+          <span id="count" hidden></span>
+        </div>
+        <div class="row" id="hiddenBar" hidden style="margin:0 0 12px"><span class="status"
+            id="hiddenTxt"></span><button class="linkbtn" id="restoreHidden" type="button">Show them again</button>
+        </div>
+        <div class="tune" id="tune" hidden>
+          <div class="block">
+            <h2>How strict should the match be?</h2>
+            <input type="range" id="thr" min="0.3" max="0.8" step="0.01" value="0.40" aria-label="Match strictness">
+            <div class="ends"><span>Stricter, fewer lookalikes</span><span>Looser, more photos</span></div>
+            <span id="thrVal" hidden></span>
+          </div>
+          <div class="block">
+            <h2>See someone in the wrong photos?</h2>
+            <div class="row">
+              <button class="btn sm" id="recheck" type="button" disabled>Re-check matches</button>
+              <span class="status">Looks at each match again in more detail.</span>
+            </div>
+          </div>
+          <div class="block">
+            <details id="withBox">
+              <summary>Find photos with someone else</summary>
+              <div>
+                <p class="status" id="selfieCountB">Add a selfie of the other person. Only photos where you both appear
+                  will be shown.</p>
+                <div class="row" style="margin-top:10px">
+                  <button class="btn sm" id="camBtnB" type="button">Take their selfie</button>
+                  <label class="btn line sm" for="selfieB">Upload a photo</label>
+                  <input type="file" id="selfieB" accept="image/*" multiple hidden>
+                  <button class="linkbtn" id="clearB" type="button">Remove</button>
+                </div>
+                <div class="selfies" id="selfiePrevB" style="margin-top:10px;justify-content:flex-start"></div>
+                <p class="err" id="selfieErrB"></p>
+              </div>
+            </details>
+          </div>
+        </div>
+        <div class="loading" id="gridLoad" hidden><span class="dots"><i></i><i></i><i></i></span><span
+            id="gridLoadTxt">Loading</span></div>
+        <div class="empty" id="empty" hidden></div>
+        <div class="grid" id="grid"></div>
+        <p class="err" id="ferr"></p>
+      </div>
+      <div class="dlbar" id="dlbar" hidden>
+        <button class="btn" id="dlBtn" type="button" disabled>Download all (0)</button>
+        <select class="pillsel" id="dlMode" aria-label="Download quality">
+          <option value="orig">Original</option>
+          <option value="web">Smaller</option>
+        </select>
+        <button class="btn line sm" id="hideSel" type="button" hidden>Not me</button>
+        <button class="linkbtn" id="selNone" type="button" hidden>Clear</button>
+        <div class="dlprog" id="dlRow" hidden>
+          <span class="dots"><i></i><i></i><i></i></span><span id="dlStatus"></span>
+          <button class="linkbtn" id="dlCancel" type="button">Cancel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- admin -->
+    <section class="screen" id="s-admin" hidden>
+      <div class="wrap">
+        <div class="res-head">
+          <div>
+            <h1 class="display">Admin tools</h1>
+            <p class="status">Build the face index and keep it up to date.</p>
+          </div>
+          <button class="btn sm" id="toFamily" type="button">Open the photo finder</button>
+        </div>
+        <div class="panel" id="card1">
+          <h2>Drive folder</h2>
+          <label for="folder">Folder link</label>
+          <input type="text" id="folder" placeholder="https://drive.google.com/drive/folders/...">
+          <label for="key">Google API key (saved in this browser only)</label>
+          <input type="password" id="key" placeholder="AIza...">
+          <details>
+            <summary>How to get an API key</summary>
+            <ol>
+              <li>Open console.cloud.google.com and create a project.</li>
+              <li>APIs and Services, Library: enable <b>Google Drive API</b>.</li>
+              <li>APIs and Services, Credentials: create an <b>API key</b>.</li>
+            </ol>
+          </details>
+        </div>
+        <div class="panel" id="card2">
+          <h2>Face index</h2>
+          <div class="status" id="restore" hidden style="margin-bottom:8px"></div>
+          <div class="status" id="adminStats" style="margin-bottom:8px"></div>
+          <div class="row"><input type="file" id="idxfile" accept=".json,application/json" multiple></div>
+          <div class="status" id="idxInfo" style="margin-top:6px">No index loaded yet.</div>
+          <div class="row" style="margin-top:14px">
+            <button class="btn sm" id="build" type="button">Build / update index</button>
+            <button class="btn line sm" id="stop" type="button" disabled>Stop</button>
+            <button class="btn line sm" id="checkNew" type="button">Check for new photos</button>
+            <button class="btn line sm" id="dl" type="button" disabled>Download index</button>
+            <button class="btn line sm" id="saveDrive" type="button">Save index to Drive</button>
+            <select id="speed">
+              <option value="acc" selected>Accurate (recommended for the index)</option>
+              <option value="bal">Balanced</option>
+              <option value="fast">Fast</option>
+              <option value="turbo">Turbo (may miss small faces)</option>
+            </select>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <span class="status">Only index photos</span>
+            <input type="text" id="from" placeholder="1" style="width:80px">
+            <span class="status">to</span>
+            <input type="text" id="to" placeholder="all" style="width:80px">
+            <span class="status">Optional: split the job across devices, then load all the partial files here to merge
+              them.</span>
+          </div>
+          <div class="bar">
+            <div id="prog"></div>
+          </div>
+          <div class="status" id="status">Waiting.</div>
+          <div class="err" id="err"></div>
+          <div class="note" id="modelsNote"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="camBox" hidden role="dialog" aria-label="Camera">
+    <div class="cam-wrap">
+      <div class="cam-circle"><video id="cam" autoplay playsinline muted></video></div>
+      <p class="status" style="color:#c9cbe3">Center your face in the circle, then tap Capture.</p>
+      <div class="row" style="justify-content:center">
+        <button class="btn" id="snap" type="button">Capture</button>
+        <button class="btn line" id="camClose" type="button" style="color:#f4f2ec">Cancel</button>
+      </div>
     </div>
   </div>
-  <div class="selfies" id="selfiePrev"></div>
-  <div class="err" id="selfieErr"></div>
-  <details id="withBox">
-    <summary>Find photos together with someone else (optional)</summary>
-    <div class="row" style="margin-top:8px">
-      <input type="file" id="selfieB" accept="image/*" multiple>
-      <button class="ghost" id="camBtnB" type="button">📷 Take their selfie</button>
-      <button class="ghost" id="clearB" type="button">Clear</button>
-    </div>
-    <div class="status" id="selfieCountB">Add 1 to 3 photos of the other person. Only photos where both of you appear will be shown.</div>
-    <div class="selfies" id="selfiePrevB"></div>
-    <div class="err" id="selfieErrB"></div>
-  </details>
-</div>
 
-<div class="card" id="card4">
-  <h2>4 · Find my photos</h2>
-  <div class="row">
-    <button id="find">Find my photos</button>
-    <label id="autoLbl" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="autoupd" checked> Scan photos added since the index was built</label>
-  </div>
-  <div class="status" id="fstatus" style="margin-top:8px"></div>
-  <div class="err" id="ferr"></div>
-</div>
-
-<div class="card" id="card5">
-  <h2>Matches</h2>
-  <div class="banner" id="newBanner" hidden></div>
-  <div class="row">
-    <label style="margin:0" for="thr">Strictness</label>
-    <input type="range" id="thr" min="0.3" max="0.8" step="0.01" value="0.40">
-    <span class="status" id="thrVal">0.40</span>
-    <span class="status">(lower = stricter, fewer false matches)</span>
-  </div>
-  <div class="row" style="margin-top:10px">
-    <label style="margin:0" for="sortBy">Sort</label>
-    <select id="sortBy"><option value="match">Best match first</option><option value="newest">Newest first</option></select>
-    <button class="ghost small" id="recheck" disabled>Re-check matches</button>
-    <span class="status" id="count">0 matches</span>
-  </div>
-  <div class="row status" id="hiddenBar" hidden style="margin-top:8px"><span id="hiddenTxt"></span><button class="ghost small" id="restoreHidden">Restore</button></div>
-  <div class="loading" id="gridLoad" hidden><span class="spin"></span><span id="gridLoadTxt">Loading…</span></div>
-  <div class="empty" id="empty" hidden></div>
-  <div class="grid" id="grid"></div>
-  <div class="dlbar">
-    <div class="row">
-      <button id="dlBtn" disabled>Download all (0)</button>
-      <select id="dlMode">
-        <option value="orig">Original quality</option>
-        <option value="web">Web size (smaller, faster)</option>
+  <div id="viewer" hidden>
+    <div class="vtop">
+      <span id="vcount"></span><span class="vspace"></span>
+      <select id="vq" title="Preview quality">
+        <option value="auto">Quality: Auto</option>
+        <option value="low">Quality: Low, saves data</option>
+        <option value="high">Quality: High</option>
       </select>
-      <button class="ghost small" id="selAll" disabled>Select all</button>
-      <button class="ghost small" id="selNone" disabled>Clear</button>
-      <button class="ghost small" id="hideSel" disabled>Not me</button>
+      <button class="vbtn" id="vnot" type="button">Not me</button>
+      <button class="vbtn" id="vdl" type="button">Download</button>
+      <button class="vbtn" id="vclose" type="button" aria-label="Close">Close</button>
     </div>
-    <div class="row" style="margin-top:8px" id="dlRow" hidden>
-      <span class="spin"></span><span class="status" id="dlStatus"></span>
-      <button class="ghost small" id="dlCancel" type="button">Cancel</button>
+    <div class="vstage" id="vstage">
+      <span id="vspin"></span>
+      <img id="vimg" alt="">
+      <button class="vnav prev" id="vprev" type="button" aria-label="Previous">‹</button>
+      <button class="vnav next" id="vnext" type="button" aria-label="Next">›</button>
     </div>
-    <div class="status" style="margin-top:6px">Tap a photo to view it. Tap the circle to select it. Nothing selected = download all matches. "Not me" hides photos that aren't you.</div>
+    <div class="vmsg" id="vmsg"></div>
   </div>
-</div>
-</main>
 
-<div id="overlay" hidden><div class="obox"><span class="spin"></span><span id="ovTxt">Loading…</span></div></div>
+  <script>
+    'use strict';
+    const $ = id => document.getElementById(id);
 
-<div id="viewer" hidden>
-  <div class="vtop">
-    <span id="vcount"></span><span class="vspace"></span>
-    <select id="vq" title="Preview quality"><option value="auto">Quality: Auto</option><option value="low">Quality: Low (saves data)</option><option value="high">Quality: High</option></select>
-    <button class="vbtn" id="vnot" type="button">Not me</button>
-    <button class="vbtn" id="vdl" type="button">Download</button>
-    <button class="vbtn" id="vclose" type="button" aria-label="Close">✕</button>
-  </div>
-  <div class="vstage" id="vstage">
-    <span class="spin" id="vspin"></span>
-    <img id="vimg" alt="">
-    <button class="vnav prev" id="vprev" type="button" aria-label="Previous">‹</button>
-    <button class="vnav next" id="vnext" type="button" aria-label="Next">›</button>
-  </div>
-  <div class="vmsg" id="vmsg"></div>
-</div>
+    /* =====================================================================
+       SETTINGS come from config.js (so you can replace this page freely).
+       ===================================================================== */
+    const CONFIG = Object.assign({
+      FOLDER_URL: '', API_KEY: '', INDEX_FOLDER_URL: '', CLIENT_ID: '',
+      MODEL: 'faceapi', MIN_FACE: 40, FIREBASE: null
+    }, window.APP_CONFIG || {});
+    const LOCKED = !!(CONFIG.FOLDER_URL && CONFIG.API_KEY);
+    const ADMIN = location.hash === '#admin';
+    const FAMILY = LOCKED && !!CONFIG.INDEX_FOLDER_URL && !ADMIN;
+    const getFolder = () => CONFIG.FOLDER_URL || $('folder').value;
+    const getKey = () => (CONFIG.API_KEY || $('key').value).trim();
 
-<script>
-'use strict';
-const $ = id => document.getElementById(id);
-
-/* =====================================================================
-   SETTINGS come from config.js (so you can replace this page freely).
-   ===================================================================== */
-const CONFIG = Object.assign({
-  FOLDER_URL: '', API_KEY: '', INDEX_FOLDER_URL: '', CLIENT_ID: '',
-  MODEL: 'insightface', MIN_FACE: 40, FIREBASE: null
-}, window.APP_CONFIG || {});
-const LOCKED = !!(CONFIG.FOLDER_URL && CONFIG.API_KEY);
-const ADMIN = location.hash === '#admin';
-const FAMILY = LOCKED && !!CONFIG.INDEX_FOLDER_URL && !ADMIN;
-const getFolder = () => CONFIG.FOLDER_URL || $('folder').value;
-const getKey = () => (CONFIG.API_KEY || $('key').value).trim();
-
-const MODELS = {
-  insightface:   { cfg: { description: { enabled: false }, insightface:   { enabled: true, modelPath: 'https://vladmandic.github.io/insightface/models/insightface-mobilenet-swish.json' } }, thr: 0.40 },
-  mobilefacenet: { cfg: { description: { enabled: false }, mobilefacenet: { enabled: true, modelPath: 'https://vladmandic.github.io/human-models/models/mobilefacenet.json' } }, thr: 0.40 },
-  faceres:       { cfg: { description: { enabled: true } }, thr: 0.40 }
-};
-const MODEL = MODELS[CONFIG.MODEL] ? CONFIG.MODEL : 'insightface';
-const MODEL_TAG = 'human-3.3.5-' + MODEL;
-const IDX_NAME = `folder-index-${MODEL}.json`;
-const IDX_KEY = 'idx-' + MODEL;
-const MAX_SELFIES = 3;
-const USERS = 'photoFinderUsers';
-
-/* ---------- state ---------- */
-let index = new Map();            // photo id -> array of Float32Array (unit vectors)
-let listing = [], listingAt = 0;  // current folder listing
-let selfieDescs = [], selfieDescsB = [], metaA = [], metaB = [];
-let scored = [], hits = [];
-let hidden = new Set(), sel = new Set();
-let stopFlag = false, busy = false, dirty = false, modelsReady = false;
-let lastSavedCount = 0, remoteModified = null;
-let indexLoading = false, pendingFind = false, searched = false;
-let dlBusy = false, dlCancel = false;
-let user = null, fb = null, prevLastSeen = 0, lastSeenSaved = false;
-
-/* ---------- small helpers ---------- */
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-function setStatus(t) { $('status').textContent = t; $('fstatus').textContent = t; }
-function setErr(t) { $('err').textContent = t || ''; $('ferr').textContent = t || ''; }
-function setProg(p) { $('prog').style.width = p + '%'; }
-let loadCount = 0, ovCount = 0;
-function showLoad(t, ov) {
-  loadCount++; $('gridLoadTxt').textContent = t; $('gridLoad').hidden = false;
-  if (ov || FAMILY) { ovCount++; $('ovTxt').textContent = t; $('overlay').hidden = false; }
-}
-function hideLoad(ov) {
-  loadCount = Math.max(0, loadCount - 1); if (!loadCount) $('gridLoad').hidden = true;
-  if (ov || FAMILY) { ovCount = Math.max(0, ovCount - 1); if (!ovCount) $('overlay').hidden = true; }
-}
-function folderId(s) {
-  s = s || '';
-  const m = s.match(/folders\/([\w-]+)/) || s.match(/[?&]id=([\w-]+)/);
-  return m ? m[1] : (/^[\w-]{15,}$/.test(s.trim()) ? s.trim() : null);
-}
-function loadImg(src, cors) {
-  return new Promise((res, rej) => {
-    const i = new Image();
-    if (cors) i.crossOrigin = 'anonymous';
-    i.onload = () => res(i);
-    i.onerror = () => rej(new Error('image load failed'));
-    i.src = src;
-  });
-}
-function loadScript(src) {
-  return new Promise((res, rej) => {
-    const s = document.createElement('script');
-    s.src = src; s.onload = res;
-    s.onerror = () => rej(new Error('Could not load ' + src.split('/').pop()));
-    document.head.appendChild(s);
-  });
-}
-const scriptCache = {};
-function loadOnce(src) {
-  return scriptCache[src] || (scriptCache[src] = loadScript(src).catch(e => { delete scriptCache[src]; throw e; }));
-}
-async function fetchRetry(url, tries) {
-  tries = tries || 3;
-  let last = new Error('Download failed');
-  for (let a = 0; a < tries; a++) {
-    let retry = true;
-    try {
-      const r = await fetch(url);
-      if (r.ok) return r;
-      let m = String(r.status);
-      try { m = (await r.json()).error.message; } catch (e) {}
-      last = new Error(m);
-      retry = r.status === 429 || r.status >= 500 || (r.status === 403 && /rate|quota/i.test(m));
-    } catch (e) { last = e; }
-    if (!retry) throw last;
-    await sleep(800 * 2 ** a);
-  }
-  throw last;
-}
-function faceCount() { let n = 0; for (const f of index.values()) n += f.length; return n; }
-function fmtDate(iso) { try { return new Date(iso).toLocaleString(); } catch (e) { return iso; } }
-
-/* ---------- modes / texts ---------- */
-if (LOCKED) $('card1').hidden = true;
-if (FAMILY) {
-  $('card2').hidden = true;
-  $('autoLbl').hidden = true; $('autoupd').checked = false;
-  $('subText').textContent = 'Add your selfie and your photos from the folder appear in seconds.';
-  $('card3').querySelector('h2').textContent = '1 · Your selfie';
-  $('card4').querySelector('h2').textContent = '2 · Find my photos';
-}
-$('thr').value = MODELS[MODEL].thr; $('thrVal').textContent = MODELS[MODEL].thr.toFixed(2);
-$('privacy').textContent = CONFIG.FIREBASE
-  ? 'Privacy: your selfie is read on your own device and never uploaded. If you sign in, only a numeric face fingerprint (not your photo) is saved to your account, and you can delete it any time.'
-  : 'Privacy: your selfie is read on your own device and is never uploaded or saved.';
-
-/* =====================================================================
-   FACE MODELS (loaded only when needed)
-   ===================================================================== */
-const FACE_CFG = Object.assign({
-  enabled: true,
-  detector: { rotation: true, maxDetected: 40, minConfidence: 0.3, return: false },
-  mesh: { enabled: true },
-  iris: { enabled: false }, emotion: { enabled: false }, antispoof: { enabled: false }, liveness: { enabled: false }
-}, MODELS[MODEL].cfg);
-// separate photos, not video frames: never reuse a previous result
-for (const k of ['detector', 'mesh', 'description', 'insightface', 'mobilefacenet']) if (FACE_CFG[k]) { FACE_CFG[k].skipFrames = 0; FACE_CFG[k].skipTime = 0; }
-const HUMAN_CFG = {
-  modelBasePath: 'https://vladmandic.github.io/human-models/models/',
-  debug: false, cacheSensitivity: 0, face: FACE_CFG,
-  body: { enabled: false }, hand: { enabled: false }, object: { enabled: false }, gesture: { enabled: false }, segmentation: { enabled: false }
-};
-let human = null, humanPromise = null;
-function ensureModels() {
-  if (modelsReady) return Promise.resolve();
-  if (!humanPromise) {
-    humanPromise = (async () => {
-      $('modelsNote').textContent = 'Loading face tools…';
-      await loadOnce('https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.5/dist/human.js');
-      human = new Human.Human(HUMAN_CFG);
-      await human.load();
-      modelsReady = true;
-      $('modelsNote').textContent = 'Face tools ready (' + MODEL + ').';
-    })().catch(e => { humanPromise = null; $('modelsNote').textContent = 'Could not load face tools (' + (e && e.message ? e.message : 'error') + ').'; throw e; });
-  }
-  return humanPromise;
-}
-function normVec(v) {
-  const f = Float32Array.from(v);
-  let n = 0;
-  for (let k = 0; k < f.length; k++) n += f[k] * f[k];
-  n = Math.sqrt(n) || 1;
-  for (let k = 0; k < f.length; k++) f[k] /= n;
-  return f;
-}
-async function embedFaces(img) {
-  const r = await human.detect(img);
-  const out = [];
-  out.raw = (r.face || []).length;
-  for (const f of r.face || []) {
-    if (!f.embedding || !f.embedding.length || !f.box) continue;
-    out.push({ vec: f.embedding, size: Math.min(f.box[2], f.box[3]), area: f.box[2] * f.box[3], score: (f.score != null ? f.score : (f.faceScore != null ? f.faceScore : 1)) });
-  }
-  return out;
-}
-function dist(a, b) {
-  if (a.length !== b.length) return 1;
-  let s = 0;
-  for (let k = 0; k < a.length; k++) s += a[k] * b[k];
-  return 1 - s;   // 1 minus cosine similarity
-}
-const minDist = (v, set) => { let m = Infinity; for (const s of set) m = Math.min(m, dist(v, s)); return m; };
-// score of one photo for the current search (single person, or two different people together)
-function scoreFaces(faces) {
-  if (!faces.length) return Infinity;
-  const dA = faces.map(f => minDist(f, selfieDescs));
-  if (!selfieDescsB.length) return Math.min(...dA);
-  if (faces.length < 2) return Infinity;
-  const dB = faces.map(f => minDist(f, selfieDescsB));
-  let best = Infinity;
-  for (let i = 0; i < faces.length; i++) for (let j = 0; j < faces.length; j++) if (i !== j) best = Math.min(best, Math.max(dA[i], dB[j]));
-  return best;
-}
-
-/* =====================================================================
-   INDEX (de)serialisation, saved progress
-   ===================================================================== */
-function enc(f) {
-  let m = 0;
-  for (let k = 0; k < f.length; k++) m = Math.max(m, Math.abs(f[k]));
-  const scale = m / 127 || 1;
-  const u8 = new Uint8Array(4 + f.length);
-  new DataView(u8.buffer).setFloat32(0, scale, true);
-  const i8 = new Int8Array(u8.buffer, 4, f.length);
-  for (let k = 0; k < f.length; k++) i8[k] = Math.round(f[k] / scale);
-  let str = '';
-  for (let k = 0; k < u8.length; k += 0x2000) str += String.fromCharCode.apply(null, u8.subarray(k, k + 0x2000));
-  return btoa(str);
-}
-function dec(b) {
-  const str = atob(b), u8 = new Uint8Array(str.length);
-  for (let k = 0; k < str.length; k++) u8[k] = str.charCodeAt(k);
-  const scale = new DataView(u8.buffer).getFloat32(0, true);
-  const i8 = new Int8Array(u8.buffer, 4), f = new Float32Array(i8.length);
-  for (let k = 0; k < i8.length; k++) f[k] = i8[k] * scale;
-  return normVec(f);
-}
-function serialize() {
-  const photos = {};
-  for (const [id, faces] of index) photos[id] = faces.map(enc);
-  return JSON.stringify({ v: 2, model: MODEL_TAG, folder: folderId(getFolder()) || '', updated: new Date().toISOString(), photos });
-}
-function mergeIndex(obj) {
-  if (obj && obj.v === 1) throw new Error('This index was made with the older face model. Build a new index with this version.');
-  if (!obj || obj.v !== 2 || !obj.photos) throw new Error('Not a valid index file.');
-  if (obj.model && obj.model !== MODEL_TAG) throw new Error('This index was made with a different face model and cannot be used.');
-  let added = 0;
-  for (const [id, arr] of Object.entries(obj.photos)) {
-    if (!index.has(id)) { index.set(id, arr.map(dec)); added++; }
-  }
-  return added;
-}
-function idbOpen() {
-  return new Promise((res, rej) => {
-    const r = indexedDB.open('dpf', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('kv');
-    r.onsuccess = () => res(r.result);
-    r.onerror = () => rej(r.error);
-  });
-}
-async function idbSet(k, v) {
-  const db = await idbOpen();
-  return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
-}
-async function idbGet(k) {
-  const db = await idbOpen();
-  return new Promise((res, rej) => { const tx = db.transaction('kv', 'readonly'); const q = tx.objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
-}
-async function autosave() {
-  try { await idbSet(IDX_KEY, serialize()); lastSavedCount = index.size; } catch (e) {}
-}
-function updateIdxInfo() {
-  $('idxInfo').textContent = index.size
-    ? `Index: ${index.size} photos · ${faceCount()} faces` + (dirty ? ' · unsaved changes, save or download it to keep them' : '')
-    : 'No index loaded yet.';
-  $('dl').disabled = !index.size;
-  updateAdminStats();
-}
-function updateAdminStats() {
-  const parts = [];
-  parts.push(index.size ? `Saved index: ${index.size} photos` + (remoteModified ? `, last saved ${fmtDate(remoteModified)}` : ', not saved to Drive yet') : 'No saved index loaded.');
-  if (listing.length) {
-    const missing = listing.filter(f => !index.has(f.id)).length;
-    parts.push(`Folder: ${listing.length} photos, ${missing} not indexed yet${missing ? ' (click Build / update index)' : ''}.`);
-  }
-  $('adminStats').textContent = parts.join('  ·  ');
-}
-window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
-
-// restore interrupted admin build from this browser
-(async () => {
-  try {
-    const saved = await idbGet(IDX_KEY);
-    if (!saved) return;
-    const obj = JSON.parse(saved);
-    const n = Object.keys(obj.photos || {}).length;
-    if (!n) return;
-    const box = $('restore');
-    box.hidden = false;
-    box.textContent = `Saved progress found in this browser (${n} photos). `;
-    const b = document.createElement('button');
-    b.className = 'ghost small'; b.textContent = 'Restore it';
-    b.onclick = () => { try { mergeIndex(obj); dirty = true; updateIdxInfo(); box.hidden = true; } catch (e) { setErr(e.message); } };
-    box.appendChild(b);
-  } catch (e) {}
-})();
-
-$('idxfile').addEventListener('change', async e => {
-  setErr('');
-  const files = [...e.target.files];
-  e.target.value = '';
-  let total = 0;
-  for (const f of files) {
-    try {
-      const obj = JSON.parse(await f.text());
-      const fid = folderId(getFolder());
-      if (obj.folder && fid && obj.folder !== fid) setErr('Warning: ' + f.name + ' was built for a different folder link.');
-      total += mergeIndex(obj);
-    } catch (err) { setErr(f.name + ': ' + err.message); }
-  }
-  updateIdxInfo();
-  if (total) setStatus(`Loaded ${total} new photos into the index.`);
-});
-$('dl').addEventListener('click', () => {
-  const blob = new Blob([serialize()], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = IDX_NAME;
-  document.body.appendChild(a); a.click(); a.remove();
-  dirty = false; updateIdxInfo();
-});
-
-/* =====================================================================
-   DRIVE (listing, images)
-   ===================================================================== */
-async function apiGet(url) {
-  let lastErr = 'unknown error';
-  for (let a = 0; a < 5; a++) {
-    const ac = new AbortController();
-    const t = setTimeout(() => ac.abort(), 25000);
-    try {
-      const r = await fetch(url, { signal: ac.signal });
-      clearTimeout(t);
-      if (r.ok) return await r.json();
-      let m = String(r.status);
-      try { m = (await r.json()).error.message; } catch (e) {}
-      lastErr = m;
-      const retryable = r.status === 429 || r.status >= 500 || (r.status === 403 && /rate|quota/i.test(m));
-      if (!retryable) throw new Error('Drive API: ' + m);
-    } catch (e) {
-      clearTimeout(t);
-      if (e.message && e.message.startsWith('Drive API')) throw e;
-      lastErr = e.name === 'AbortError' ? 'request timed out' : e.message;
-    }
-    setStatus(`Drive is slow or busy (${lastErr}). Retrying…`);
-    await sleep(1000 * 2 ** a);
-  }
-  throw new Error('Drive API: ' + lastErr + '. Wait a minute and try again.');
-}
-async function listAll(rootId, key, out) {
-  const queue = [rootId];
-  let active = 0, failure = null;
-  const show = () => setStatus(`Listing folder… ${out.length} photos found · ${queue.length + active} folder(s) left`);
-  async function listOne(id) {
-    let token = '';
-    do {
-      const q = encodeURIComponent(`'${id}' in parents and trashed=false`);
-      const fields = encodeURIComponent('nextPageToken,files(id,name,mimeType,thumbnailLink,webViewLink,size,createdTime)');
-      const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=${fields}&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${key}` + (token ? `&pageToken=${token}` : '');
-      const d = await apiGet(url);
-      for (const f of d.files) {
-        if (f.mimeType === 'application/vnd.google-apps.folder') queue.push(f.id);
-        else if (f.mimeType.startsWith('image/')) out.push(f);
-      }
-      token = d.nextPageToken || '';
-      show();
-    } while (token && !stopFlag);
-  }
-  await new Promise((resolve, reject) => {
-    const pump = () => {
-      if (failure) return reject(failure);
-      if (stopFlag) return resolve();
-      while (active < 4 && queue.length) {
-        const id = queue.shift(); active++;
-        listOne(id).catch(e => { failure = e; }).finally(() => { active--; pump(); });
-      }
-      if (!active && !queue.length) resolve();
+    const MODELS = {
+      faceapi: { cfg: null, thr: 0.40 },   // the original model (face-api.js): 128-number fingerprints, straight-line distance
+      insightface: { cfg: { description: { enabled: false }, insightface: { enabled: true, modelPath: 'https://vladmandic.github.io/insightface/models/insightface-mobilenet-swish.json' } }, thr: 0.40 },
+      mobilefacenet: { cfg: { description: { enabled: false }, mobilefacenet: { enabled: true, modelPath: 'https://vladmandic.github.io/human-models/models/mobilefacenet.json' } }, thr: 0.40 },
+      faceres: { cfg: { description: { enabled: true } }, thr: 0.40 }
     };
-    pump();
-  });
-}
-async function listFolder(id, key) {
-  const out = [];
-  await listAll(id, key, out);
-  if (stopFlag) throw new Error('Stopped while listing the folder.');
-  if (!out.length) throw new Error('No photos found. Is the folder public ("Anyone with the link")?');
-  out.sort((a, b) => a.id < b.id ? -1 : 1);
-  listing = out; listingAt = Date.now();
-  return out;
-}
-// refresh the listing (preview links expire after a while) and update photos already on screen
-async function relist() {
-  await listFolder(folderId(getFolder()), getKey());
-  const by = new Map(listing.map(f => [f.id, f]));
-  for (const s of scored) { const nf = by.get(s.f.id); if (nf) s.f = nf; }
-  updateAdminStats();
-}
-async function freshen() {
-  if (listing.length && Date.now() - listingAt > 40 * 60 * 1000 && !busy) { try { await relist(); } catch (e) {} }
-}
-document.addEventListener('visibilitychange', () => { if (!document.hidden) freshen(); });
+    const MODEL = MODELS[CONFIG.MODEL] ? CONFIG.MODEL : 'faceapi';
+    const ENGINE = MODEL === 'faceapi' ? 'faceapi' : 'human';
+    const MODEL_TAG = ENGINE === 'faceapi' ? 'face-api-1.7.12' : 'human-3.3.5-' + MODEL;
+    const IDX_NAME = ENGINE === 'faceapi' ? 'folder-index.json' : `folder-index-${MODEL}.json`;   // same name as your earlier index
+    const IDX_KEY = 'idx-' + MODEL;
+    const CUTOFF = ENGINE === 'faceapi' ? 0.7 : 0.8;   // furthest distance kept for the Strictness slider
+    const MAX_SELFIES = 3;
+    const USERS = 'photoFinderUsers';
 
-function thumbAt(f, n) {
-  return f.thumbnailLink ? f.thumbnailLink.replace(/=s\d+$/, '=s' + n) : `https://drive.google.com/thumbnail?id=${f.id}&sz=w${n}`;
-}
-async function fetchOriginal(f) {
-  const r = await fetchRetry(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media&supportsAllDrives=true&key=${getKey()}`, 3);
-  return await r.blob();
-}
-async function getImage(f, key, size) {
-  if (f.thumbnailLink) {
-    try { return await loadImg(thumbAt(f, size), true); } catch (e) {}
-  }
-  const r = await fetchRetry(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media&supportsAllDrives=true&key=${key}`, 3);
-  return await loadImg(URL.createObjectURL(await r.blob()));
-}
-async function withWakeLock(fn) {
-  let wl = null;
-  try { wl = await navigator.wakeLock.request('screen'); } catch (e) {}
-  try { return await fn(); } finally { try { if (wl) wl.release(); } catch (e) {} }
-}
+    /* ---------- state ---------- */
+    let index = new Map();            // photo id -> array of Float32Array (unit vectors)
+    let listing = [], listingAt = 0;  // current folder listing
+    let selfieDescs = [], selfieDescsB = [], metaA = [], metaB = [];
+    let scored = [], hits = [];
+    let hidden = new Set(), sel = new Set();
+    let stopFlag = false, busy = false, dirty = false, modelsReady = false;
+    let lastSavedCount = 0, remoteModified = null;
+    let indexLoading = false, pendingFind = false, searched = false;
+    let dlBusy = false, dlCancel = false;
+    let user = null, fb = null, prevLastSeen = 0, lastSeenSaved = false;
 
-/* =====================================================================
-   ADMIN: build / update the index, save to Drive
-   ===================================================================== */
-async function scanFiles(files, key) {
-  await ensureModels();
-  const cfg = { turbo: { size: 640 }, fast: { size: 900 }, bal: { size: 1200 }, acc: { size: 1600 } }[$('speed').value];
-  const W = 8, pending = new Map();
-  const kick = i => { if (i < files.length && !pending.has(i)) pending.set(i, getImage(files[i], key, cfg.size).catch(() => null)); };
-  for (let i = 0; i < Math.min(W, files.length); i++) kick(i);
-  let done = 0, skipped = 0;
-  const t0 = Date.now();
-  for (let i = 0; i < files.length && !stopFlag; i++) {
-    const img = await pending.get(i);
-    pending.delete(i); kick(i + W);
-    done++;
-    if (!img) skipped++;
-    else {
-      try {
-        const faces = (await embedFaces(img)).filter(f => f.size >= (CONFIG.MIN_FACE || 0) && f.score >= 0.5);
-        index.set(files[i].id, faces.map(f => normVec(f.vec)));
-        dirty = true;
-      } catch (e) { skipped++; }
+    /* ---------- small helpers ---------- */
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    function setStatus(t) { $('status').textContent = t; $('fstatus').textContent = t; $('sstatus').textContent = t; }
+    function setErr(t) { t = t || ''; for (const id of ['err', 'ferr', 'serr', 'lerr']) $(id).textContent = t; }
+    function setProg(p) { $('prog').style.width = p + '%'; }
+    // loading indicators: a ring on the selfie screen, dots on the photos screen
+    let loadCount = 0;
+    function setLoadText(t) { $('gridLoadTxt').textContent = t; $('vfText').textContent = t; }
+    function showLoad(t) {
+      loadCount++; setLoadText(t);
+      if (screen === 'selfie') $('vf').classList.add('checking'); else $('gridLoad').hidden = false;
     }
-    if (done % 10 === 0 || done === files.length) {
-      setProg(done / files.length * 100);
-      const eta = Math.round((Date.now() - t0) / done * (files.length - done) / 60000);
-      setStatus(`Scanned ${done} of ${files.length} new photos` + (skipped ? ` (${skipped} skipped)` : '') + (done < files.length ? ` · about ${eta} min left` : ''));
+    function hideLoad() {
+      loadCount = Math.max(0, loadCount - 1);
+      if (!loadCount) { $('vf').classList.remove('checking'); $('vfText').textContent = ''; $('gridLoad').hidden = true; }
+    }
+    function folderId(s) {
+      s = s || '';
+      const m = s.match(/folders\/([\w-]+)/) || s.match(/[?&]id=([\w-]+)/);
+      return m ? m[1] : (/^[\w-]{15,}$/.test(s.trim()) ? s.trim() : null);
+    }
+    function loadImg(src, cors) {
+      return new Promise((res, rej) => {
+        const i = new Image();
+        if (cors) i.crossOrigin = 'anonymous';
+        i.onload = () => res(i);
+        i.onerror = () => rej(new Error('image load failed'));
+        i.src = src;
+      });
+    }
+    function loadScript(src) {
+      return new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = src; s.onload = res;
+        s.onerror = () => rej(new Error('Could not load ' + src.split('/').pop()));
+        document.head.appendChild(s);
+      });
+    }
+    const scriptCache = {};
+    function loadOnce(src) {
+      return scriptCache[src] || (scriptCache[src] = loadScript(src).catch(e => { delete scriptCache[src]; throw e; }));
+    }
+    async function fetchRetry(url, tries) {
+      tries = tries || 3;
+      let last = new Error('Download failed');
+      for (let a = 0; a < tries; a++) {
+        let retry = true;
+        try {
+          const r = await fetch(url);
+          if (r.ok) return r;
+          let m = String(r.status);
+          try { m = (await r.json()).error.message; } catch (e) { }
+          last = new Error(m);
+          retry = r.status === 429 || r.status >= 500 || (r.status === 403 && /rate|quota/i.test(m));
+        } catch (e) { last = e; }
+        if (!retry) throw last;
+        await sleep(800 * 2 ** a);
+      }
+      throw last;
+    }
+    function faceCount() { let n = 0; for (const f of index.values()) n += f.length; return n; }
+    function fmtDate(iso) { try { return new Date(iso).toLocaleString(); } catch (e) { return iso; } }
+
+    /* ---------- screens ---------- */
+    let screen = '', authReady = false, menuOpen = false;
+    const THEMES = { login: 'night', selfie: 'night', results: 'day', admin: 'day' };
+    function go(name) {
+      if (screen === name) return;
+      screen = name;
+      for (const n of ['login', 'selfie', 'results', 'admin']) $('s-' + n).hidden = n !== name;
+      document.body.dataset.theme = THEMES[name];
+      $('appbar').hidden = name === 'login';
+      $('toAdmin').hidden = !((ADMIN || !LOCKED) && name !== 'admin');
+      $('steps').hidden = name === 'admin';
+      const order = ['login', 'selfie', 'results'], cur = order.indexOf(name);
+      $('steps').querySelectorAll('li').forEach(li => { const i = order.indexOf(li.dataset.s); li.className = i < cur ? 'done' : i === cur ? 'now' : ''; });
+      menuOpen = false; renderAcct();
+      window.scrollTo(0, 0);
+    }
+    $('steps').querySelector('[data-s=login]').hidden = !CONFIG.FIREBASE;
+    $('toAdmin').addEventListener('click', () => go('admin'));
+    $('toFamily').addEventListener('click', () => go('selfie'));
+    $('newSelfie').addEventListener('click', () => go('selfie'));
+    $('skipLogin').addEventListener('click', () => go('selfie'));
+    $('googleBtn').addEventListener('click', () => signIn());
+    function updateLogin() {
+      $('loginWait').hidden = authReady;
+      $('loginBody').hidden = !authReady;
+      $('googleBtn').disabled = !fb;
+      $('googleBtn').hidden = !CONFIG.FIREBASE;
+    }
+
+    /* ---------- modes / texts ---------- */
+    if (LOCKED) $('card1').hidden = true;
+    $('adminFind').hidden = FAMILY;
+    if (FAMILY) $('autoupd').checked = false;
+    $('thr').min = '0.3'; $('thr').max = String(CUTOFF);
+    $('thr').value = MODELS[MODEL].thr; $('thrVal').textContent = MODELS[MODEL].thr.toFixed(2);
+    $('privacy').textContent = CONFIG.FIREBASE
+      ? 'Your selfie is read on your own device and never uploaded. If you sign in, only a numeric face fingerprint is saved to your account, not your photo, and you can delete it any time.'
+      : 'Your selfie is read on your own device and is never uploaded or saved.';
+
+    /* =====================================================================
+       FACE MODELS (loaded only when needed)
+       ===================================================================== */
+    const FACE_CFG = Object.assign({
+      enabled: true,
+      detector: { rotation: true, maxDetected: 40, minConfidence: 0.3, return: false },
+      mesh: { enabled: true },
+      iris: { enabled: false }, emotion: { enabled: false }, antispoof: { enabled: false }, liveness: { enabled: false }
+    }, MODELS[MODEL].cfg);
+    // separate photos, not video frames: never reuse a previous result
+    for (const k of ['detector', 'mesh', 'description', 'insightface', 'mobilefacenet']) if (FACE_CFG[k]) { FACE_CFG[k].skipFrames = 0; FACE_CFG[k].skipTime = 0; }
+    const HUMAN_CFG = {
+      modelBasePath: 'https://vladmandic.github.io/human-models/models/',
+      debug: false, cacheSensitivity: 0, face: FACE_CFG,
+      body: { enabled: false }, hand: { enabled: false }, object: { enabled: false }, gesture: { enabled: false }, segmentation: { enabled: false }
+    };
+    let human = null, humanPromise = null;
+    const FACEAPI_MODELS = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model/';
+    function ensureModels() {
+      if (modelsReady) return Promise.resolve();
+      if (!humanPromise) {
+        humanPromise = (async () => {
+          $('modelsNote').textContent = 'Loading face tools…';
+          if (ENGINE === 'faceapi') {
+            await loadOnce('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js');
+            try { await faceapi.tf.setBackend('webgl'); await faceapi.tf.ready(); } catch (e) { }
+            await Promise.all([
+              faceapi.nets.tinyFaceDetector.loadFromUri(FACEAPI_MODELS),
+              faceapi.nets.ssdMobilenetv1.loadFromUri(FACEAPI_MODELS),
+              faceapi.nets.faceLandmark68Net.loadFromUri(FACEAPI_MODELS),
+              faceapi.nets.faceRecognitionNet.loadFromUri(FACEAPI_MODELS)
+            ]);
+          } else {
+            await loadOnce('https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.5/dist/human.js');
+            human = new Human.Human(HUMAN_CFG);
+            await human.load();
+          }
+          modelsReady = true;
+          $('modelsNote').textContent = 'Face tools ready (' + MODEL + ').';
+        })().catch(e => { humanPromise = null; $('modelsNote').textContent = 'Could not load face tools (' + (e && e.message ? e.message : 'error') + ').'; throw e; });
+      }
+      return humanPromise;
+    }
+    function normVec(v) {
+      const f = Float32Array.from(v);
+      let n = 0;
+      for (let k = 0; k < f.length; k++) n += f[k] * f[k];
+      n = Math.sqrt(n) || 1;
+      for (let k = 0; k < f.length; k++) f[k] /= n;
+      return f;
+    }
+    // fingerprints: the original model compares raw numbers; the newer models compare unit-length vectors
+    const prep = v => ENGINE === 'faceapi' ? Float32Array.from(v) : normVec(v);
+    async function embedFaces(img, o) {
+      o = o || {};
+      const out = [];
+      if (ENGINE === 'faceapi') {
+        const opt = o.tiny ? new faceapi.TinyFaceDetectorOptions({ inputSize: o.input || 512, scoreThreshold: 0.4 }) : new faceapi.SsdMobilenetv1Options({ minConfidence: o.minConf || 0.5 });
+        const dets = await faceapi.detectAllFaces(img, opt).withFaceLandmarks().withFaceDescriptors();
+        out.raw = dets.length;
+        for (const d of dets) out.push({ vec: d.descriptor, size: Math.min(d.detection.box.width, d.detection.box.height), area: d.detection.box.area, score: d.detection.score });
+        return out;
+      }
+      const r = await human.detect(img);
+      out.raw = (r.face || []).length;
+      for (const f of r.face || []) {
+        if (!f.embedding || !f.embedding.length || !f.box) continue;
+        out.push({ vec: f.embedding, size: Math.min(f.box[2], f.box[3]), area: f.box[2] * f.box[3], score: (f.score != null ? f.score : (f.faceScore != null ? f.faceScore : 1)) });
+      }
+      return out;
+    }
+    function dist(a, b) {
+      if (a.length !== b.length) return 9;
+      let s = 0;
+      if (ENGINE === 'faceapi') { for (let k = 0; k < a.length; k++) { const d = a[k] - b[k]; s += d * d; } return Math.sqrt(s); }   // straight-line distance
+      for (let k = 0; k < a.length; k++) s += a[k] * b[k];
+      return 1 - s;   // 1 minus cosine similarity
+    }
+    const minDist = (v, set) => { let m = Infinity; for (const s of set) m = Math.min(m, dist(v, s)); return m; };
+    // score of one photo for the current search (single person, or two different people together)
+    function scoreFaces(faces) {
+      if (!faces.length) return Infinity;
+      const dA = faces.map(f => minDist(f, selfieDescs));
+      if (!selfieDescsB.length) return Math.min(...dA);
+      if (faces.length < 2) return Infinity;
+      const dB = faces.map(f => minDist(f, selfieDescsB));
+      let best = Infinity;
+      for (let i = 0; i < faces.length; i++) for (let j = 0; j < faces.length; j++) if (i !== j) best = Math.min(best, Math.max(dA[i], dB[j]));
+      return best;
+    }
+
+    /* =====================================================================
+       INDEX (de)serialisation, saved progress
+       ===================================================================== */
+    function enc8(f) {
+      let m = 0;
+      for (let k = 0; k < f.length; k++) m = Math.max(m, Math.abs(f[k]));
+      const scale = m / 127 || 1;
+      const u8 = new Uint8Array(4 + f.length);
+      new DataView(u8.buffer).setFloat32(0, scale, true);
+      const i8 = new Int8Array(u8.buffer, 4, f.length);
+      for (let k = 0; k < f.length; k++) i8[k] = Math.round(f[k] / scale);
+      let str = '';
+      for (let k = 0; k < u8.length; k += 0x2000) str += String.fromCharCode.apply(null, u8.subarray(k, k + 0x2000));
+      return btoa(str);
+    }
+    function dec8(b) {
+      const str = atob(b), u8 = new Uint8Array(str.length);
+      for (let k = 0; k < str.length; k++) u8[k] = str.charCodeAt(k);
+      const scale = new DataView(u8.buffer).getFloat32(0, true);
+      const i8 = new Int8Array(u8.buffer, 4), f = new Float32Array(i8.length);
+      for (let k = 0; k < i8.length; k++) f[k] = i8[k] * scale;
+      return normVec(f);
+    }
+    // original index format (same as your first page), used with the original model
+    function enc16(f) {
+      const i16 = new Int16Array(f.length);
+      for (let k = 0; k < f.length; k++) i16[k] = Math.max(-32768, Math.min(32767, Math.round(f[k] * 10000)));
+      const u8 = new Uint8Array(i16.buffer);
+      let str = '';
+      for (let k = 0; k < u8.length; k += 0x2000) str += String.fromCharCode.apply(null, u8.subarray(k, k + 0x2000));
+      return btoa(str);
+    }
+    function dec16(b) {
+      const str = atob(b), u8 = new Uint8Array(str.length);
+      for (let k = 0; k < str.length; k++) u8[k] = str.charCodeAt(k);
+      const i16 = new Int16Array(u8.buffer), f = new Float32Array(i16.length);
+      for (let k = 0; k < i16.length; k++) f[k] = i16[k] / 10000;
+      return f;
+    }
+    const enc = f => ENGINE === 'faceapi' ? enc16(f) : enc8(f);
+    const dec = b => ENGINE === 'faceapi' ? dec16(b) : dec8(b);
+    const INDEX_V = ENGINE === 'faceapi' ? 1 : 2;
+    function serialize() {
+      const photos = {};
+      for (const [id, faces] of index) photos[id] = faces.map(enc);
+      return JSON.stringify({ v: INDEX_V, model: MODEL_TAG, folder: folderId(getFolder()) || '', updated: new Date().toISOString(), photos });
+    }
+    function mergeIndex(obj) {
+      if (!obj || !obj.photos || (obj.v !== 1 && obj.v !== 2)) throw new Error('Not a valid index file.');
+      if (obj.v !== INDEX_V) throw new Error(obj.v === 1
+        ? 'This index was made with the original face model. Set MODEL to faceapi in config.js to use it, or build a new index.'
+        : 'This index was made with a newer face model. Set MODEL in config.js to match it, or build a new index.');
+      if (obj.model && obj.model !== MODEL_TAG) throw new Error('This index was made with a different face model and cannot be used.');
+      let added = 0;
+      for (const [id, arr] of Object.entries(obj.photos)) {
+        if (!index.has(id)) { index.set(id, arr.map(dec)); added++; }
+      }
+      return added;
+    }
+    function idbOpen() {
+      return new Promise((res, rej) => {
+        const r = indexedDB.open('dpf', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+    }
+    async function idbSet(k, v) {
+      const db = await idbOpen();
+      return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+    }
+    async function idbGet(k) {
+      const db = await idbOpen();
+      return new Promise((res, rej) => { const tx = db.transaction('kv', 'readonly'); const q = tx.objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+    }
+    async function autosave() {
+      try { await idbSet(IDX_KEY, serialize()); lastSavedCount = index.size; } catch (e) { }
+    }
+    function updateIdxInfo() {
+      $('idxInfo').textContent = index.size
+        ? `Index: ${index.size} photos · ${faceCount()} faces` + (dirty ? ' · unsaved changes, save or download it to keep them' : '')
+        : 'No index loaded yet.';
+      $('dl').disabled = !index.size;
+      updateAdminStats();
+    }
+    function updateAdminStats() {
+      const parts = [];
+      parts.push(index.size ? `Saved index: ${index.size} photos` + (remoteModified ? `, last saved ${fmtDate(remoteModified)}` : ', not saved to Drive yet') : 'No saved index loaded.');
+      if (listing.length) {
+        const missing = listing.filter(f => !index.has(f.id)).length;
+        parts.push(`Folder: ${listing.length} photos, ${missing} not indexed yet${missing ? ' (click Build / update index)' : ''}.`);
+      }
+      $('adminStats').textContent = parts.join('  ·  ');
+    }
+    window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+    // restore interrupted admin build from this browser
+    (async () => {
+      try {
+        const saved = await idbGet(IDX_KEY);
+        if (!saved) return;
+        const obj = JSON.parse(saved);
+        const n = Object.keys(obj.photos || {}).length;
+        if (!n) return;
+        const box = $('restore');
+        box.hidden = false;
+        box.textContent = `Saved progress found in this browser (${n} photos). `;
+        const b = document.createElement('button');
+        b.className = 'ghost small'; b.textContent = 'Restore it';
+        b.onclick = () => { try { mergeIndex(obj); dirty = true; updateIdxInfo(); box.hidden = true; } catch (e) { setErr(e.message); } };
+        box.appendChild(b);
+      } catch (e) { }
+    })();
+
+    $('idxfile').addEventListener('change', async e => {
+      setErr('');
+      const files = [...e.target.files];
+      e.target.value = '';
+      let total = 0;
+      for (const f of files) {
+        try {
+          const obj = JSON.parse(await f.text());
+          const fid = folderId(getFolder());
+          if (obj.folder && fid && obj.folder !== fid) setErr('Warning: ' + f.name + ' was built for a different folder link.');
+          total += mergeIndex(obj);
+        } catch (err) { setErr(f.name + ': ' + err.message); }
+      }
+      updateIdxInfo();
+      if (total) setStatus(`Loaded ${total} new photos into the index.`);
+    });
+    $('dl').addEventListener('click', () => {
+      const blob = new Blob([serialize()], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = IDX_NAME;
+      document.body.appendChild(a); a.click(); a.remove();
+      dirty = false; updateIdxInfo();
+    });
+
+    /* =====================================================================
+       DRIVE (listing, images)
+       ===================================================================== */
+    async function apiGet(url) {
+      let lastErr = 'unknown error';
+      for (let a = 0; a < 5; a++) {
+        const ac = new AbortController();
+        const t = setTimeout(() => ac.abort(), 25000);
+        try {
+          const r = await fetch(url, { signal: ac.signal });
+          clearTimeout(t);
+          if (r.ok) return await r.json();
+          let m = String(r.status);
+          try { m = (await r.json()).error.message; } catch (e) { }
+          lastErr = m;
+          const retryable = r.status === 429 || r.status >= 500 || (r.status === 403 && /rate|quota/i.test(m));
+          if (!retryable) throw new Error('Drive API: ' + m);
+        } catch (e) {
+          clearTimeout(t);
+          if (e.message && e.message.startsWith('Drive API')) throw e;
+          lastErr = e.name === 'AbortError' ? 'request timed out' : e.message;
+        }
+        setStatus(`Drive is slow or busy (${lastErr}). Retrying…`);
+        await sleep(1000 * 2 ** a);
+      }
+      throw new Error('Drive API: ' + lastErr + '. Wait a minute and try again.');
+    }
+    async function listAll(rootId, key, out) {
+      const queue = [rootId];
+      let active = 0, failure = null;
+      const show = () => setStatus(`Listing folder… ${out.length} photos found · ${queue.length + active} folder(s) left`);
+      async function listOne(id) {
+        let token = '';
+        do {
+          const q = encodeURIComponent(`'${id}' in parents and trashed=false`);
+          const fields = encodeURIComponent('nextPageToken,files(id,name,mimeType,thumbnailLink,webViewLink,size,createdTime)');
+          const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=${fields}&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${key}` + (token ? `&pageToken=${token}` : '');
+          const d = await apiGet(url);
+          for (const f of d.files) {
+            if (f.mimeType === 'application/vnd.google-apps.folder') queue.push(f.id);
+            else if (f.mimeType.startsWith('image/')) out.push(f);
+          }
+          token = d.nextPageToken || '';
+          show();
+        } while (token && !stopFlag);
+      }
+      await new Promise((resolve, reject) => {
+        const pump = () => {
+          if (failure) return reject(failure);
+          if (stopFlag) return resolve();
+          while (active < 4 && queue.length) {
+            const id = queue.shift(); active++;
+            listOne(id).catch(e => { failure = e; }).finally(() => { active--; pump(); });
+          }
+          if (!active && !queue.length) resolve();
+        };
+        pump();
+      });
+    }
+    async function listFolder(id, key) {
+      const out = [];
+      await listAll(id, key, out);
+      if (stopFlag) throw new Error('Stopped while listing the folder.');
+      if (!out.length) throw new Error('No photos found. Is the folder public ("Anyone with the link")?');
+      out.sort((a, b) => a.id < b.id ? -1 : 1);
+      listing = out; listingAt = Date.now();
+      return out;
+    }
+    // refresh the listing (preview links expire after a while) and update photos already on screen
+    async function relist() {
+      await listFolder(folderId(getFolder()), getKey());
+      const by = new Map(listing.map(f => [f.id, f]));
+      for (const s of scored) { const nf = by.get(s.f.id); if (nf) s.f = nf; }
+      updateAdminStats();
+    }
+    async function freshen() {
+      if (listing.length && Date.now() - listingAt > 40 * 60 * 1000 && !busy) { try { await relist(); } catch (e) { } }
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) freshen(); });
+
+    function thumbAt(f, n) {
+      return f.thumbnailLink ? f.thumbnailLink.replace(/=s\d+$/, '=s' + n) : `https://drive.google.com/thumbnail?id=${f.id}&sz=w${n}`;
+    }
+    async function fetchOriginal(f) {
+      const r = await fetchRetry(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media&supportsAllDrives=true&key=${getKey()}`, 3);
+      return await r.blob();
+    }
+    async function getImage(f, key, size) {
+      if (f.thumbnailLink) {
+        try { return await loadImg(thumbAt(f, size), true); } catch (e) { }
+      }
+      const r = await fetchRetry(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media&supportsAllDrives=true&key=${key}`, 3);
+      return await loadImg(URL.createObjectURL(await r.blob()));
+    }
+    async function withWakeLock(fn) {
+      let wl = null;
+      try { wl = await navigator.wakeLock.request('screen'); } catch (e) { }
+      try { return await fn(); } finally { try { if (wl) wl.release(); } catch (e) { } }
+    }
+
+    /* =====================================================================
+       ADMIN: build / update the index, save to Drive
+       ===================================================================== */
+    async function scanFiles(files, key) {
+      await ensureModels();
+      const cfg = (ENGINE === 'faceapi'
+        ? { turbo: { size: 400, tiny: true, input: 320 }, fast: { size: 640, tiny: true, input: 512 }, bal: { size: 800 }, acc: { size: 1200 } }
+        : { turbo: { size: 640 }, fast: { size: 900 }, bal: { size: 1200 }, acc: { size: 1600 } })[$('speed').value];
+      const W = 8, pending = new Map();
+      const kick = i => { if (i < files.length && !pending.has(i)) pending.set(i, getImage(files[i], key, cfg.size).catch(() => null)); };
+      for (let i = 0; i < Math.min(W, files.length); i++) kick(i);
+      let done = 0, skipped = 0;
+      const t0 = Date.now();
+      for (let i = 0; i < files.length && !stopFlag; i++) {
+        const img = await pending.get(i);
+        pending.delete(i); kick(i + W);
+        done++;
+        if (!img) skipped++;
+        else {
+          try {
+            const faces = (await embedFaces(img, cfg)).filter(f => ENGINE === 'faceapi' || (f.size >= (CONFIG.MIN_FACE || 0) && f.score >= 0.5));
+            index.set(files[i].id, faces.map(f => prep(f.vec)));
+            dirty = true;
+          } catch (e) { skipped++; }
+        }
+        if (done % 10 === 0 || done === files.length) {
+          setProg(done / files.length * 100);
+          const eta = Math.round((Date.now() - t0) / done * (files.length - done) / 60000);
+          setStatus(`Scanned ${done} of ${files.length} new photos` + (skipped ? ` (${skipped} skipped)` : '') + (done < files.length ? ` · about ${eta} min left` : ''));
+          updateIdxInfo();
+        }
+        if (index.size - lastSavedCount >= 250) await autosave();
+      }
+      await autosave();
+      updateIdxInfo();
+      return { done, skipped, total: files.length };
+    }
+    function preflight() {
+      const id = folderId(getFolder()), key = getKey();
+      if (!id) throw new Error(LOCKED ? 'The folder link in config.js is not valid.' : 'That does not look like a Drive folder link.');
+      if (!key) throw new Error(LOCKED ? 'The API key in config.js is missing.' : 'Please paste your Google API key.');
+      if (!LOCKED) { try { localStorage.setItem('dpf_key', key); localStorage.setItem('dpf_folder', $('folder').value); } catch (e) { } }
+      return { id, key };
+    }
+    function setBusy(b) { busy = b; $('build').disabled = b; $('find').disabled = b; $('stop').disabled = !b; $('checkNew').disabled = b; }
+
+    $('build').addEventListener('click', async () => {
+      setErr(''); setProg(0);
+      let ctx;
+      try { ctx = preflight(); } catch (e) { return setErr(e.message); }
+      if (ADMIN && CONFIG.CLIENT_ID && !haveToken()) { try { await requestToken(); } catch (e) { setErr(e.message + ' You can still build, then download the index.'); } }
+      stopFlag = false; setBusy(true);
+      try {
+        await withWakeLock(async () => {
+          setStatus('Loading face tools…');
+          await ensureModels();
+          const files = await listFolder(ctx.id, ctx.key);
+          const total = files.length;
+          const from = Math.max(1, parseInt($('from').value) || 1), to = Math.min(total, parseInt($('to').value) || total);
+          const inRange = files.slice(from - 1, to);
+          if (!inRange.length) throw new Error(`The range is empty. The folder has ${total} photos.`);
+          const todo = inRange.filter(f => !index.has(f.id));
+          if (!todo.length) { setProg(100); setStatus(`Index is up to date (${inRange.length} photos checked).`); return; }
+          const r = await scanFiles(todo, ctx.key);
+          setStatus((stopFlag ? 'Stopped. ' : 'Done. ') + `Added ${r.done - r.skipped} photos to the index.`);
+          if (ADMIN && CONFIG.CLIENT_ID) {
+            try { if (!(await saveToDrive(false))) setStatus('Done. Click "Save index to Drive" to store it.'); }
+            catch (e) { setErr(e.message + ' Click "Save index to Drive" to retry, or download the index.'); }
+          } else if (dirty) setStatus('Done. Download the index to keep it.');
+        });
+      } catch (e) { setErr(e.message); }
+      setBusy(false); updateIdxInfo();
+    });
+    $('stop').addEventListener('click', () => { stopFlag = true; });
+    $('checkNew').addEventListener('click', async () => {
+      setErr('');
+      let ctx;
+      try { ctx = preflight(); } catch (e) { return setErr(e.message); }
+      stopFlag = false; setBusy(true);
+      try { await listFolder(ctx.id, ctx.key); const n = listing.filter(f => !index.has(f.id)).length; setStatus(`The folder has ${listing.length} photos. ${n} not indexed yet.`); }
+      catch (e) { setErr(e.message); }
+      setBusy(false); updateIdxInfo();
+    });
+
+    /* ---- read the shared index from your Drive "indexfolder" (cached on this device) ---- */
+    async function loadRemoteIndex() {
+      const fid = folderId(CONFIG.INDEX_FOLDER_URL || '');
+      if (!fid) throw new Error('INDEX_FOLDER_URL in config.js is not valid.');
+      setStatus('Loading the photo index…');
+      const q = encodeURIComponent(`'${fid}' in parents and name='${IDX_NAME}' and trashed=false`);
+      const d = await apiGet(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=${encodeURIComponent('modifiedTime desc')}&fields=files(id,name,modifiedTime)&pageSize=1&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${getKey()}`);
+      if (!d.files.length) throw new Error(`No ${IDX_NAME} found in the index folder yet.`);
+      const meta = d.files[0];
+      remoteModified = meta.modifiedTime;
+      let text = null;
+      try { const c = await idbGet('cache-' + IDX_NAME); if (c && c.modified === meta.modifiedTime) text = c.text; } catch (e) { }
+      if (!text) {
+        let r;
+        try { r = await fetchRetry(`https://www.googleapis.com/drive/v3/files/${meta.id}?alt=media&supportsAllDrives=true&key=${getKey()}`, 3); }
+        catch (e) { throw new Error('Could not download the index. Is the index folder shared with "Anyone with the link"?'); }
+        text = await r.text();
+        try { await idbSet('cache-' + IDX_NAME, { modified: meta.modifiedTime, text }); } catch (e) { }
+      }
+      mergeIndex(JSON.parse(text));
       updateIdxInfo();
     }
-    if (index.size - lastSavedCount >= 250) await autosave();
-  }
-  await autosave();
-  updateIdxInfo();
-  return { done, skipped, total: files.length };
-}
-function preflight() {
-  const id = folderId(getFolder()), key = getKey();
-  if (!id) throw new Error(LOCKED ? 'The folder link in config.js is not valid.' : 'That does not look like a Drive folder link.');
-  if (!key) throw new Error(LOCKED ? 'The API key in config.js is missing.' : 'Please paste your Google API key.');
-  if (!LOCKED) { try { localStorage.setItem('dpf_key', key); localStorage.setItem('dpf_folder', $('folder').value); } catch (e) {} }
-  return { id, key };
-}
-function setBusy(b) { busy = b; $('build').disabled = b; $('find').disabled = b; $('stop').disabled = !b; $('checkNew').disabled = b; }
 
-$('build').addEventListener('click', async () => {
-  setErr(''); setProg(0);
-  let ctx;
-  try { ctx = preflight(); } catch (e) { return setErr(e.message); }
-  if (ADMIN && CONFIG.CLIENT_ID && !haveToken()) { try { await requestToken(); } catch (e) { setErr(e.message + ' You can still build, then download the index.'); } }
-  stopFlag = false; setBusy(true);
-  try {
-    await withWakeLock(async () => {
-      setStatus('Loading face tools…');
-      await ensureModels();
-      const files = await listFolder(ctx.id, ctx.key);
-      const total = files.length;
-      const from = Math.max(1, parseInt($('from').value) || 1), to = Math.min(total, parseInt($('to').value) || total);
-      const inRange = files.slice(from - 1, to);
-      if (!inRange.length) throw new Error(`The range is empty. The folder has ${total} photos.`);
-      const todo = inRange.filter(f => !index.has(f.id));
-      if (!todo.length) { setProg(100); setStatus(`Index is up to date (${inRange.length} photos checked).`); return; }
-      const r = await scanFiles(todo, ctx.key);
-      setStatus((stopFlag ? 'Stopped. ' : 'Done. ') + `Added ${r.done - r.skipped} photos to the index.`);
-      if (ADMIN && CONFIG.CLIENT_ID) {
-        try { if (!(await saveToDrive(false))) setStatus('Done. Click "Save index to Drive" to store it.'); }
-        catch (e) { setErr(e.message + ' Click "Save index to Drive" to retry, or download the index.'); }
-      } else if (dirty) setStatus('Done. Download the index to keep it.');
-    });
-  } catch (e) { setErr(e.message); }
-  setBusy(false); updateIdxInfo();
-});
-$('stop').addEventListener('click', () => { stopFlag = true; });
-$('checkNew').addEventListener('click', async () => {
-  setErr('');
-  let ctx;
-  try { ctx = preflight(); } catch (e) { return setErr(e.message); }
-  stopFlag = false; setBusy(true);
-  try { await listFolder(ctx.id, ctx.key); const n = listing.filter(f => !index.has(f.id)).length; setStatus(`The folder has ${listing.length} photos. ${n} not indexed yet.`); }
-  catch (e) { setErr(e.message); }
-  setBusy(false); updateIdxInfo();
-});
-
-/* ---- read the shared index from your Drive "indexfolder" (cached on this device) ---- */
-async function loadRemoteIndex() {
-  const fid = folderId(CONFIG.INDEX_FOLDER_URL || '');
-  if (!fid) throw new Error('INDEX_FOLDER_URL in config.js is not valid.');
-  setStatus('Loading the photo index…');
-  const q = encodeURIComponent(`'${fid}' in parents and name='${IDX_NAME}' and trashed=false`);
-  const d = await apiGet(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=${encodeURIComponent('modifiedTime desc')}&fields=files(id,name,modifiedTime)&pageSize=1&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${getKey()}`);
-  if (!d.files.length) throw new Error(`No ${IDX_NAME} found in the index folder yet.`);
-  const meta = d.files[0];
-  remoteModified = meta.modifiedTime;
-  let text = null;
-  try { const c = await idbGet('cache-' + IDX_NAME); if (c && c.modified === meta.modifiedTime) text = c.text; } catch (e) {}
-  if (!text) {
-    let r;
-    try { r = await fetchRetry(`https://www.googleapis.com/drive/v3/files/${meta.id}?alt=media&supportsAllDrives=true&key=${getKey()}`, 3); }
-    catch (e) { throw new Error('Could not download the index. Is the index folder shared with "Anyone with the link"?'); }
-    text = await r.text();
-    try { await idbSet('cache-' + IDX_NAME, { modified: meta.modifiedTime, text }); } catch (e) {}
-  }
-  mergeIndex(JSON.parse(text));
-  updateIdxInfo();
-}
-
-/* ---- admin: save the index to your Drive (Google sign-in) ---- */
-let gToken = null, gTokenExp = 0, tokenClient = null;
-const haveToken = () => gToken && Date.now() < gTokenExp - 60000;
-async function requestToken() {
-  if (!CONFIG.CLIENT_ID) throw new Error('Add CLIENT_ID in config.js to save to Drive.');
-  await loadOnce('https://accounts.google.com/gsi/client');
-  return new Promise((resolve, reject) => {
-    if (!window.google || !google.accounts) return reject(new Error('Google sign-in did not load. Check your connection.'));
-    if (!tokenClient) tokenClient = google.accounts.oauth2.initTokenClient({ client_id: CONFIG.CLIENT_ID, scope: 'https://www.googleapis.com/auth/drive', callback: () => {} });
-    tokenClient.callback = resp => {
-      if (resp.error) return reject(new Error('Google sign-in failed: ' + resp.error));
-      gToken = resp.access_token; gTokenExp = Date.now() + (parseInt(resp.expires_in) || 3600) * 1000;
-      resolve();
-    };
-    tokenClient.error_callback = () => reject(new Error('Google sign-in was closed or blocked.'));
-    tokenClient.requestAccessToken();
-  });
-}
-async function gfetch(url, opts) {
-  opts = opts || {};
-  const r = await fetch(url, Object.assign({}, opts, { headers: Object.assign({}, opts.headers || {}, { Authorization: 'Bearer ' + gToken }) }));
-  if (!r.ok) { let m = String(r.status); try { m = (await r.json()).error.message; } catch (e) {} throw new Error('Drive: ' + m); }
-  return r.json();
-}
-async function saveToDrive(interactive) {
-  const fid = folderId(CONFIG.INDEX_FOLDER_URL || '');
-  if (!fid) throw new Error('Add INDEX_FOLDER_URL in config.js.');
-  if (!index.size) throw new Error('The index is empty, nothing to save.');
-  if (!haveToken()) { if (!interactive) return false; await requestToken(); }
-  setStatus('Saving index to your Drive folder…');
-  const body = serialize();
-  const q = encodeURIComponent(`'${fid}' in parents and name='${IDX_NAME}' and trashed=false`);
-  const ex = await gfetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)&supportsAllDrives=true&includeItemsFromAllDrives=true`);
-  if (ex.files.length) {
-    await gfetch(`https://www.googleapis.com/upload/drive/v3/files/${ex.files[0].id}?uploadType=media&supportsAllDrives=true`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body });
-  } else {
-    const b = 'dpf' + Date.now();
-    const meta = JSON.stringify({ name: IDX_NAME, parents: [fid], mimeType: 'application/json' });
-    const mp = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`;
-    await gfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body: mp });
-  }
-  dirty = false; remoteModified = new Date().toISOString(); updateIdxInfo();
-  setStatus('Index saved to your Drive folder.');
-  return true;
-}
-$('saveDrive').addEventListener('click', async () => { setErr(''); try { await saveToDrive(true); } catch (e) { setErr(e.message); } });
-
-/* =====================================================================
-   SELFIES (you, and optionally a second person)
-   ===================================================================== */
-function shrink(img, max) {
-  max = max || 1024;
-  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-  const k = Math.min(1, max / Math.max(w, h));
-  if (k === 1) return img;
-  const c = document.createElement('canvas');
-  c.width = Math.round(w * k); c.height = Math.round(h * k);
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-  return c;
-}
-function thumbOf(img) {
-  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, s = Math.min(w, h);
-  const c = document.createElement('canvas'); c.width = c.height = 120;
-  c.getContext('2d').drawImage(img, (w - s) / 2, (h - s) / 2, s, s, 0, 0, 120, 120);
-  return c.toDataURL('image/jpeg', 0.8);
-}
-function renderSelfies() {
-  for (const [wh, metas, prev, cnt] of [['A', metaA, 'selfiePrev', 'selfieCount'], ['B', metaB, 'selfiePrevB', 'selfieCountB']]) {
-    const box = $(prev); box.innerHTML = '';
-    metas.forEach(m => {
-      if (m.thumb) { const i = document.createElement('img'); i.src = m.thumb; box.appendChild(i); }
-      else { const c = document.createElement('span'); c.className = 'chip'; c.textContent = 'Saved face'; box.appendChild(c); }
-    });
-    const n = metas.length;
-    $(cnt).textContent = wh === 'A'
-      ? (n ? `${n} of ${MAX_SELFIES} added. More angles and lighting improve matching.` : 'Add 1 to 3 clear, front-facing photos of only you. Different lighting helps.')
-      : (n ? `${n} of ${MAX_SELFIES} added. Only photos with both of you will be shown.` : 'Add 1 to 3 photos of the other person. Only photos where both of you appear will be shown.');
-  }
-}
-async function addSelfie(img, which) {
-  showLoad('Checking your selfie…', true);
-  try { return await addSelfieInner(img, which || 'A'); } finally { hideLoad(true); }
-}
-async function addSelfieInner(img, which) {
-  const descs = which === 'B' ? selfieDescsB : selfieDescs, metas = which === 'B' ? metaB : metaA;
-  const errEl = $(which === 'B' ? 'selfieErrB' : 'selfieErr');
-  errEl.textContent = '';
-  if (descs.length >= MAX_SELFIES) { errEl.textContent = `You can add up to ${MAX_SELFIES} photos. Use Clear to start over.`; return false; }
-  try { $('ovTxt').textContent = 'Loading face tools (first time only)…'; await ensureModels(); $('ovTxt').textContent = 'Checking your selfie…'; }
-  catch (e) { errEl.textContent = 'The face tools could not load. Check your connection and try again.'; return false; }
-  let dets;
-  try { dets = await embedFaces(shrink(img)); }
-  catch (e) { console.error(e); errEl.textContent = 'The face check failed (' + (e && e.message ? e.message : 'unknown error') + '). Reload the page and try again.'; return false; }
-  if (!dets.length) {
-    errEl.textContent = dets.raw
-      ? `A face was seen, but the recognition model (${MODEL}) returned no data. In config.js try MODEL: 'faceres'.`
-      : 'No face found in that photo. Try again with the face centred, well lit and facing the camera.';
-    return false;
-  }
-  dets.sort((a, b) => b.area - a.area);
-  descs.push(normVec(dets[0].vec));
-  metas.push({ thumb: thumbOf(img) });
-  renderSelfies();
-  if (which === 'A') persistFace();
-  return true;
-}
-async function handleFiles(files, which) {
-  files = [...files];
-  if (!files.length) return;
-  const descs = which === 'B' ? selfieDescsB : selfieDescs;
-  showLoad('Reading your photo…', true);
-  try {
-    for (const f of files) {
-      if (descs.length >= MAX_SELFIES) break;
-      try { await addSelfie(await loadImg(URL.createObjectURL(f)), which); } catch (err) { $(which === 'B' ? 'selfieErrB' : 'selfieErr').textContent = 'Could not read that image.'; }
+    /* ---- admin: save the index to your Drive (Google sign-in) ---- */
+    let gToken = null, gTokenExp = 0, tokenClient = null;
+    const haveToken = () => gToken && Date.now() < gTokenExp - 60000;
+    async function requestToken() {
+      if (!CONFIG.CLIENT_ID) throw new Error('Add CLIENT_ID in config.js to save to Drive.');
+      await loadOnce('https://accounts.google.com/gsi/client');
+      return new Promise((resolve, reject) => {
+        if (!window.google || !google.accounts) return reject(new Error('Google sign-in did not load. Check your connection.'));
+        if (!tokenClient) tokenClient = google.accounts.oauth2.initTokenClient({ client_id: CONFIG.CLIENT_ID, scope: 'https://www.googleapis.com/auth/drive', callback: () => { } });
+        tokenClient.callback = resp => {
+          if (resp.error) return reject(new Error('Google sign-in failed: ' + resp.error));
+          gToken = resp.access_token; gTokenExp = Date.now() + (parseInt(resp.expires_in) || 3600) * 1000;
+          resolve();
+        };
+        tokenClient.error_callback = () => reject(new Error('Google sign-in was closed or blocked.'));
+        tokenClient.requestAccessToken();
+      });
     }
-  } finally { hideLoad(true); }
-  if (FAMILY && selfieDescs.length) runFind();
-}
-$('selfie').addEventListener('change', e => { const f = e.target.files; const a = [...f]; e.target.value = ''; handleFiles(a, 'A'); });
-$('selfieB').addEventListener('change', e => { const f = e.target.files; const a = [...f]; e.target.value = ''; handleFiles(a, 'B'); });
-
-let camStream = null, camTarget = 'A';
-function closeCam() {
-  if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
-  $('camBox').hidden = true;
-}
-async function openCam(which) {
-  camTarget = which;
-  const errEl = $(which === 'B' ? 'selfieErrB' : 'selfieErr');
-  errEl.textContent = '';
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { errEl.textContent = 'Camera is not available here. Upload a photo instead.'; return; }
-  try {
-    closeCam();
-    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 } } });
-    $('cam').srcObject = camStream;
-    $('camBox').hidden = false;
-    $('camBox').scrollIntoView({ block: 'nearest' });
-  } catch (e) { errEl.textContent = 'Could not open the camera. Allow camera access in the browser, or upload a photo instead.'; }
-}
-$('camBtn').addEventListener('click', () => openCam('A'));
-$('camBtnB').addEventListener('click', () => openCam('B'));
-$('camClose').addEventListener('click', closeCam);
-$('snap').addEventListener('click', async () => {
-  const v = $('cam');
-  if (!v.videoWidth) return;
-  const c = document.createElement('canvas');
-  c.width = v.videoWidth; c.height = v.videoHeight;
-  c.getContext('2d').drawImage(v, 0, 0);
-  const img = await loadImg(c.toDataURL('image/jpeg', 0.92));
-  const which = camTarget;
-  const ok = await addSelfie(img, which);
-  const descs = which === 'B' ? selfieDescsB : selfieDescs;
-  if (descs.length >= MAX_SELFIES) closeCam();
-  if (FAMILY && ok && selfieDescs.length) runFind();
-});
-$('clearSelfies').addEventListener('click', () => {
-  selfieDescs.length = 0; metaA.length = 0; $('selfieErr').textContent = '';
-  renderSelfies(); persistFace();
-  scored = []; searched = false; render();
-});
-$('clearB').addEventListener('click', () => {
-  selfieDescsB.length = 0; metaB.length = 0; $('selfieErrB').textContent = '';
-  renderSelfies();
-  if (FAMILY && selfieDescs.length) runFind();
-});
-
-/* =====================================================================
-   ACCOUNT (optional Google sign-in, saves only the face fingerprint)
-   ===================================================================== */
-function renderAcct() {
-  const box = $('acct');
-  if (!CONFIG.FIREBASE) { box.hidden = true; return; }
-  box.hidden = false; box.innerHTML = '';
-  if (!fb) { const s = document.createElement('span'); s.className = 'status'; s.textContent = 'Account loading…'; box.appendChild(s); return; }
-  if (!user) {
-    const b = document.createElement('button'); b.className = 'ghost small'; b.textContent = 'Sign in with Google to save your face';
-    b.onclick = signIn; box.appendChild(b); return;
-  }
-  const s = document.createElement('span'); s.className = 'status'; s.textContent = 'Signed in: ' + (user.displayName || user.email || 'you');
-  const o = document.createElement('button'); o.className = 'ghost small'; o.textContent = 'Sign out'; o.onclick = () => fb.auth.signOut();
-  const d = document.createElement('button'); d.className = 'ghost small'; d.textContent = 'Delete my saved data'; d.onclick = forgetMe;
-  box.append(s, o, d);
-}
-async function initFirebase() {
-  if (!CONFIG.FIREBASE) return;
-  renderAcct();
-  try {
-    const v = '10.12.2', base = `https://www.gstatic.com/firebasejs/${v}/`;
-    await loadOnce(base + 'firebase-app-compat.js');
-    await Promise.all([loadOnce(base + 'firebase-auth-compat.js'), loadOnce(base + 'firebase-firestore-compat.js')]);
-    firebase.initializeApp(CONFIG.FIREBASE);
-    fb = { auth: firebase.auth(), db: firebase.firestore() };
-    fb.auth.onAuthStateChanged(onUser);
-  } catch (e) { $('acct').textContent = 'Sign-in is unavailable right now.'; }
-}
-async function signIn() {
-  try { await fb.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
-  catch (e) { if (e && e.code !== 'auth/popup-closed-by-user') setErr('Sign-in failed: ' + (e.message || e.code)); }
-}
-const userDoc = () => fb.db.collection(USERS).doc(user.uid);
-async function onUser(u) {
-  user = u; lastSeenSaved = false; prevLastSeen = 0;
-  renderAcct();
-  if (!u) { loadLocalHidden(); render(); return; }
-  try {
-    const snap = await userDoc().get();
-    const d = snap.exists ? snap.data() : {};
-    prevLastSeen = d.lastSeen || 0;
-    if (d.hidden && d.hidden.length) hidden = new Set(d.hidden);
-    if (selfieDescs.length) { persistFace(); }   // selfie added before signing in: keep it on the account
-    else if (d.faces && d.faces.length) {
-      if (d.model === MODEL_TAG) {
-        selfieDescs = d.faces.map(dec); metaA = selfieDescs.map(() => ({ thumb: null }));
-        renderSelfies(); if (FAMILY) runFind();
-      } else $('selfieErr').textContent = 'Your saved face was made by an older version. Please add a new selfie.';
+    async function gfetch(url, opts) {
+      opts = opts || {};
+      const r = await fetch(url, Object.assign({}, opts, { headers: Object.assign({}, opts.headers || {}, { Authorization: 'Bearer ' + gToken }) }));
+      if (!r.ok) { let m = String(r.status); try { m = (await r.json()).error.message; } catch (e) { } throw new Error('Drive: ' + m); }
+      return r.json();
     }
-  } catch (e) { setErr('Could not load your saved data (' + (e.message || e.code) + ').'); }
-}
-let persistTimer = null;
-function persistFace() {
-  if (!user || !fb) return;
-  clearTimeout(persistTimer);
-  persistTimer = setTimeout(() => {
-    userDoc().set({ model: MODEL_TAG, faces: selfieDescs.map(enc), hidden: [...hidden], updatedAt: Date.now() }, { merge: true }).catch(() => {});
-  }, 400);
-}
-function persistHidden() {
-  if (user && fb) userDoc().set({ hidden: [...hidden] }, { merge: true }).catch(() => {});
-  else { try { localStorage.setItem('dpf_hidden', JSON.stringify([...hidden])); } catch (e) {} }
-}
-function loadLocalHidden() { try { hidden = new Set(JSON.parse(localStorage.getItem('dpf_hidden') || '[]')); } catch (e) { hidden = new Set(); } }
-async function forgetMe() {
-  if (!user || !confirm('Delete your saved face and settings from this account?')) return;
-  try {
-    await userDoc().delete();
-    selfieDescs.length = 0; metaA.length = 0; hidden = new Set(); prevLastSeen = 0;
-    renderSelfies(); scored = []; searched = false; render();
-    setStatus('Your saved data was deleted.');
-  } catch (e) { setErr('Could not delete: ' + (e.message || e.code)); }
-}
-
-/* =====================================================================
-   SEARCH, MATCH LIST
-   ===================================================================== */
-const isNew = h => prevLastSeen && (Date.parse(h.f.createdTime || '') || 0) > prevLastSeen;
-function render() {
-  const t = parseFloat($('thr').value);
-  $('thrVal').textContent = t.toFixed(2);
-  hits = scored.filter(s => s.d <= t && !hidden.has(s.f.id));
-  if ($('sortBy').value === 'newest') hits.sort((a, b) => (Date.parse(b.f.createdTime || '') || 0) - (Date.parse(a.f.createdTime || '') || 0));
-  else hits.sort((a, b) => a.d - b.d);
-  for (const id of [...sel]) if (!hits.some(h => h.f.id === id)) sel.delete(id);
-  $('count').textContent = hits.length + ' match' + (hits.length === 1 ? '' : 'es');
-  $('grid').innerHTML = '';
-  hits.forEach((h, i) => {
-    const d = document.createElement('div');
-    d.className = 'tile'; d.dataset.i = i;
-    const src = h.f.thumbnailLink ? thumbAt(h.f, 400) : '';
-    const name = h.f.name.replace(/[<>&"]/g, '');
-    d.innerHTML = `<div class="ph"><span class="spin"></span><img src="${src}" alt="" onload="this.classList.add('on');this.previousElementSibling.remove()" onerror="this.previousElementSibling.remove()"></div><div class="chk${sel.has(h.f.id) ? ' on' : ''}"></div>${isNew(h) ? '<span class="badge">NEW</span>' : ''}<div class="cap"><b>${((1 - h.d) * 100).toFixed(0)}%</b> · ${name}</div>`;
-    $('grid').appendChild(d);
-  });
-  const nNew = hits.filter(isNew).length;
-  $('newBanner').hidden = !(user && nNew);
-  if (nNew) $('newBanner').textContent = `✨ ${nNew} new photo${nNew === 1 ? '' : 's'} of you since your last visit`;
-  $('hiddenBar').hidden = !hidden.size;
-  $('hiddenTxt').textContent = `${hidden.size} photo${hidden.size === 1 ? '' : 's'} hidden`;
-  const emp = $('empty');
-  emp.hidden = !(searched && !hits.length);
-  if (!emp.hidden) {
-    emp.textContent = scored.length
-      ? 'No photos at this strictness. Move the Strictness slider to the right, or add another selfie.'
-      : (selfieDescsB.length ? 'No photos with both of you yet.' : 'No photos of you found yet. New photos are added over time, so check back later.');
-  }
-  $('recheck').disabled = !hits.length;
-  updateDlBtn();
-}
-$('thr').addEventListener('input', render);
-$('sortBy').addEventListener('change', render);
-$('restoreHidden').addEventListener('click', () => { hidden = new Set(); persistHidden(); render(); });
-$('grid').addEventListener('error', e => {   // preview links expire: refresh them once
-  if (e.target.tagName === 'IMG' && !render.relisted) { render.relisted = true; relist().then(render).catch(() => {}).finally(() => setTimeout(() => { render.relisted = false; }, 60000)); }
-}, true);
-
-async function runFind() {
-  if (FAMILY && indexLoading) {   // index still loading: queue the search quietly
-    pendingFind = true;
-    $('gridLoadTxt').textContent = 'Almost ready… your photos will appear as soon as the index finishes loading.';
-    $('gridLoad').hidden = false;
-    return;
-  }
-  showLoad('Searching your photos…');
-  try { await runFindInner(); } finally { hideLoad(); }
-}
-async function runFindInner() {
-  if (busy) return;
-  setErr(''); setProg(0);
-  let ctx;
-  try { ctx = preflight(); } catch (e) { return setErr(e.message); }
-  if (!selfieDescs.length) return setErr('Add at least one selfie with a detectable face.');
-  if (!index.size && !$('autoupd').checked) return setErr(FAMILY ? 'The photo index is not available yet. Please ask the person who set this up.' : 'The index is empty. Load an index file or build one first.');
-  stopFlag = false; setBusy(true);
-  try {
-    await withWakeLock(async () => {
-      await freshen();
-      const files = (FAMILY && listing.length) ? listing : await listFolder(ctx.id, ctx.key);
-      if ($('autoupd').checked) {
-        const todo = files.filter(f => !index.has(f.id));
-        if (todo.length) {
-          if (todo.length > 300 && !confirm(`${todo.length} photos are not in the index and will be scanned first. This can take a while. Continue?`)) throw new Error('Cancelled.');
-          await scanFiles(todo, ctx.key);
-        }
+    async function saveToDrive(interactive) {
+      const fid = folderId(CONFIG.INDEX_FOLDER_URL || '');
+      if (!fid) throw new Error('Add INDEX_FOLDER_URL in config.js.');
+      if (!index.size) throw new Error('The index is empty, nothing to save.');
+      if (!haveToken()) { if (!interactive) return false; await requestToken(); }
+      setStatus('Saving index to your Drive folder…');
+      const body = serialize();
+      const q = encodeURIComponent(`'${fid}' in parents and name='${IDX_NAME}' and trashed=false`);
+      const ex = await gfetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)&supportsAllDrives=true&includeItemsFromAllDrives=true`);
+      if (ex.files.length) {
+        await gfetch(`https://www.googleapis.com/upload/drive/v3/files/${ex.files[0].id}?uploadType=media&supportsAllDrives=true`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body });
+      } else {
+        const b = 'dpf' + Date.now();
+        const meta = JSON.stringify({ name: IDX_NAME, parents: [fid], mimeType: 'application/json' });
+        const mp = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`;
+        await gfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body: mp });
       }
-      if (stopFlag) { setStatus('Stopped.'); return; }
-      const byId = new Map(files.map(f => [f.id, f]));
-      scored = [];
-      for (const [id, faces] of index) {
-        const f = byId.get(id);
-        if (!f || !faces.length) continue;
-        const best = scoreFaces(faces);
-        if (best < 0.8) scored.push({ f, d: best });
-      }
-      searched = true;
-      setProg(100);
-      setStatus(`Searched ${index.size} indexed photos.`);
-      render();
-      if (user && fb && !lastSeenSaved) { lastSeenSaved = true; userDoc().set({ lastSeen: Date.now() }, { merge: true }).catch(() => {}); }
-    });
-  } catch (e) { setErr(e.message); }
-  setBusy(false); updateIdxInfo();
-}
-$('find').addEventListener('click', runFind);
+      dirty = false; remoteModified = new Date().toISOString(); updateIdxInfo();
+      setStatus('Index saved to your Drive folder.');
+      return true;
+    }
+    $('saveDrive').addEventListener('click', async () => { setErr(''); try { await saveToDrive(true); } catch (e) { setErr(e.message); } });
 
-/* ---- re-check: re-score only the matches at a higher resolution ---- */
-$('recheck').addEventListener('click', async () => {
-  if (busy || dlBusy || !hits.length || !selfieDescs.length) return;
-  setErr('');
-  showLoad('Re-checking matches…', true);
-  let dropped = 0;
-  try {
-    await ensureModels();
-    await freshen();
-    const list = hits.slice(), t = parseFloat($('thr').value);
-    for (let i = 0; i < list.length; i++) {
-      $('ovTxt').textContent = `Re-checking ${i + 1} of ${list.length}…`;
+    /* =====================================================================
+       SELFIES (you, and optionally a second person)
+       ===================================================================== */
+    function shrink(img, max) {
+      max = max || 1024;
+      const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      const k = Math.min(1, max / Math.max(w, h));
+      if (k === 1) return img;
+      const c = document.createElement('canvas');
+      c.width = Math.round(w * k); c.height = Math.round(h * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return c;
+    }
+    function thumbOf(img) {
+      const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, s = Math.min(w, h);
+      const c = document.createElement('canvas'); c.width = c.height = 120;
+      c.getContext('2d').drawImage(img, (w - s) / 2, (h - s) / 2, s, s, 0, 0, 120, 120);
+      return c.toDataURL('image/jpeg', 0.8);
+    }
+    function renderSelfies() {
+      for (const [wh, metas, prev, cnt] of [['A', metaA, 'selfiePrev', 'selfieCount'], ['B', metaB, 'selfiePrevB', 'selfieCountB']]) {
+        const box = $(prev); box.innerHTML = '';
+        metas.forEach(m => {
+          if (m.thumb) { const i = document.createElement('img'); i.src = m.thumb; i.alt = ''; box.appendChild(i); }
+          else { const c = document.createElement('span'); c.className = 'chip'; c.textContent = 'Saved face'; box.appendChild(c); }
+        });
+        const n = metas.length;
+        $(cnt).textContent = wh === 'A'
+          ? (n ? `${n} of ${MAX_SELFIES} added. A second angle helps.` : '')
+          : (n ? `${n} of ${MAX_SELFIES} added. Only photos with both of you will be shown.` : 'Add a selfie of the other person. Only photos where you both appear will be shown.');
+      }
+      $('savedRow').hidden = !metaA.length;
+      const last = metaA.filter(m => m.thumb).pop();
+      $('vf').classList.toggle('has', !!last);
+      $('vfImg').style.backgroundImage = last ? `url(${last.thumb})` : '';
+    }
+    async function addSelfie(img, which) {
+      showLoad('Checking your face…');
+      try { return await addSelfieInner(img, which || 'A'); } finally { hideLoad(); }
+    }
+    async function addSelfieInner(img, which) {
+      const descs = which === 'B' ? selfieDescsB : selfieDescs, metas = which === 'B' ? metaB : metaA;
+      const errEl = $(which === 'B' ? 'selfieErrB' : 'selfieErr');
+      errEl.textContent = '';
+      if (descs.length >= MAX_SELFIES) { errEl.textContent = `You can add up to ${MAX_SELFIES} photos. Use Clear to start over.`; return false; }
+      try { setLoadText('Getting the face tools ready, first time only…'); await ensureModels(); setLoadText('Checking your face…'); }
+      catch (e) { errEl.textContent = 'The face tools could not load. Check your connection and try again.'; return false; }
+      let dets;
+      try { dets = await embedFaces(shrink(img), { minConf: 0.3 }); }
+      catch (e) { console.error(e); errEl.textContent = 'The face check failed (' + (e && e.message ? e.message : 'unknown error') + '). Reload the page and try again.'; return false; }
+      if (!dets.length) {
+        errEl.textContent = dets.raw
+          ? `A face was seen, but the recognition model (${MODEL}) returned no data. In config.js try MODEL: 'faceres'.`
+          : 'No face found in that photo. Try again with the face centred, well lit and facing the camera.';
+        return false;
+      }
+      dets.sort((a, b) => b.area - a.area);
+      descs.push(prep(dets[0].vec));
+      metas.push({ thumb: thumbOf(img) });
+      renderSelfies();
+      if (which === 'A') persistFace();
+      return true;
+    }
+    async function handleFiles(files, which) {
+      files = [...files];
+      if (!files.length) return;
+      const descs = which === 'B' ? selfieDescsB : selfieDescs;
+      showLoad('Reading your photo…');
       try {
-        const img = await getImage(list[i].f, getKey(), 2000);
-        const faces = (await embedFaces(img)).filter(f => f.size >= 24).map(f => normVec(f.vec));
-        list[i].d = scoreFaces(faces);
-        if (list[i].d > t) dropped++;
-      } catch (e) { /* keep the old score */ }
+        for (const f of files) {
+          if (descs.length >= MAX_SELFIES) break;
+          try { await addSelfie(await loadImg(URL.createObjectURL(f)), which); } catch (err) { $(which === 'B' ? 'selfieErrB' : 'selfieErr').textContent = 'Could not read that image.'; }
+        }
+      } finally { hideLoad(); }
+      if (FAMILY && which === 'A' && selfieDescs.length) { await flashDone(); runFind(); }
+      else if (which === 'B' && selfieDescsB.length) runFind();
     }
-    setStatus(`Re-checked ${list.length} photos. ${dropped} no longer match.`);
-  } catch (e) { setErr('Re-check failed: ' + (e.message || 'error')); }
-  hideLoad(true);
-  render();
-});
+    async function flashDone() {
+      if (screen !== 'selfie') return;
+      $('vf').classList.add('done'); await sleep(800); $('vf').classList.remove('done');
+    }
+    $('selfie').addEventListener('change', e => { const f = e.target.files; const a = [...f]; e.target.value = ''; handleFiles(a, 'A'); });
+    $('selfieB').addEventListener('change', e => { const f = e.target.files; const a = [...f]; e.target.value = ''; handleFiles(a, 'B'); });
 
-/* ---- "not me" ---- */
-function hideIds(ids) {
-  ids.forEach(id => hidden.add(id));
-  sel.clear();
-  persistHidden();
-}
-$('hideSel').addEventListener('click', () => { if (sel.size) { hideIds([...sel]); render(); } });
+    let camStream = null, camTarget = 'A';
+    function closeCam() {
+      if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+      $('camBox').hidden = true;
+    }
+    async function openCam(which) {
+      camTarget = which;
+      const errEl = $(which === 'B' ? 'selfieErrB' : 'selfieErr');
+      errEl.textContent = '';
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { errEl.textContent = 'Camera is not available here. Upload a photo instead.'; return; }
+      try {
+        closeCam();
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 } } });
+        $('cam').srcObject = camStream;
+        $('camBox').hidden = false;
+      } catch (e) { errEl.textContent = 'Could not open the camera. Allow camera access in the browser, or upload a photo instead.'; }
+    }
+    $('camBtn').addEventListener('click', () => openCam('A'));
+    $('camBtnB').addEventListener('click', () => openCam('B'));
+    $('camClose').addEventListener('click', closeCam);
+    $('snap').addEventListener('click', async () => {
+      const v = $('cam');
+      if (!v.videoWidth) return;
+      const c = document.createElement('canvas');
+      c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext('2d').drawImage(v, 0, 0);
+      const which = camTarget;
+      closeCam();
+      const img = await loadImg(c.toDataURL('image/jpeg', 0.92));
+      const ok = await addSelfie(img, which);
+      if (!ok) return;
+      if (FAMILY && which === 'A' && selfieDescs.length) { await flashDone(); runFind(); }
+      else if (which === 'B' && selfieDescsB.length) runFind();
+    });
+    $('clearSelfies').addEventListener('click', () => {
+      selfieDescs.length = 0; metaA.length = 0; $('selfieErr').textContent = '';
+      renderSelfies(); persistFace();
+      scored = []; searched = false; render();
+    });
+    $('clearB').addEventListener('click', () => {
+      selfieDescsB.length = 0; metaB.length = 0; $('selfieErrB').textContent = '';
+      renderSelfies();
+      if (selfieDescs.length && screen === 'results') runFind();
+    });
 
-/* =====================================================================
-   DOWNLOADS
-   ===================================================================== */
-function updateDlBtn() {
-  const n = sel.size;
-  $('dlBtn').textContent = n ? `Download selected (${n})` : `Download all (${hits.length})`;
-  $('dlBtn').disabled = !hits.length || dlBusy;
-  $('selAll').disabled = $('selNone').disabled = !hits.length;
-  $('hideSel').disabled = !n;
-}
-$('grid').addEventListener('click', e => {
-  const tile = e.target.closest('.tile');
-  if (!tile) return;
-  const i = +tile.dataset.i, h = hits[i];
-  if (e.target.closest('.chk')) {
-    const c = tile.querySelector('.chk');
-    if (sel.has(h.f.id)) { sel.delete(h.f.id); c.classList.remove('on'); } else { sel.add(h.f.id); c.classList.add('on'); }
-    updateDlBtn();
-    return;
-  }
-  openViewer(i);
-});
-$('selAll').addEventListener('click', () => { hits.forEach(h => sel.add(h.f.id)); render(); });
-$('selNone').addEventListener('click', () => { sel.clear(); render(); });
+    /* =====================================================================
+       ACCOUNT (optional Google sign-in, saves only the face fingerprint)
+       ===================================================================== */
+    function renderAcct() {
+      const box = $('acct');
+      box.innerHTML = '';
+      if (!CONFIG.FIREBASE || screen === 'login' || screen === 'admin' || !fb) { box.hidden = true; return; }
+      box.hidden = false;
+      if (!user) {
+        const b = document.createElement('button'); b.className = 'btn line sm'; b.type = 'button'; b.textContent = 'Sign in';
+        b.onclick = () => go('login'); box.appendChild(b); return;
+      }
+      const av = document.createElement('button'); av.className = 'avatar'; av.type = 'button';
+      av.textContent = String(user.displayName || user.email || '?').trim().charAt(0).toUpperCase();
+      av.setAttribute('aria-label', 'Account menu'); av.setAttribute('aria-expanded', String(menuOpen));
+      av.onclick = e => { e.stopPropagation(); menuOpen = !menuOpen; renderAcct(); };
+      box.appendChild(av);
+      if (menuOpen) {
+        const m = document.createElement('div'); m.className = 'menu';
+        const who = document.createElement('div'); who.className = 'who'; who.textContent = user.displayName || user.email || 'Signed in'; m.appendChild(who);
+        for (const [label, fn] of [['Use a different selfie', () => go('selfie')], ['Sign out', () => fb.auth.signOut()], ['Delete my saved data', forgetMe]]) {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = () => { menuOpen = false; renderAcct(); fn(); }; m.appendChild(b);
+        }
+        box.appendChild(m);
+      }
+    }
+    document.addEventListener('click', e => { if (menuOpen && !e.target.closest('#acct')) { menuOpen = false; renderAcct(); } });
+    async function initFirebase() {
+      if (!CONFIG.FIREBASE) return;
+      try {
+        const v = '10.12.2', base = `https://www.gstatic.com/firebasejs/${v}/`;
+        await loadOnce(base + 'firebase-app-compat.js');
+        await Promise.all([loadOnce(base + 'firebase-auth-compat.js'), loadOnce(base + 'firebase-firestore-compat.js')]);
+        firebase.initializeApp(CONFIG.FIREBASE);
+        fb = { auth: firebase.auth(), db: firebase.firestore() };
+        fb.auth.onAuthStateChanged(onUser);
+      } catch (e) { authReady = true; updateLogin(); $('lerr').textContent = 'Sign-in is not available right now. You can still continue without it.'; }
+    }
+    async function signIn() {
+      try { await fb.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
+      catch (e) { if (e && e.code !== 'auth/popup-closed-by-user') setErr('Sign-in failed: ' + (e.message || e.code)); }
+    }
+    const userDoc = () => fb.db.collection(USERS).doc(user.uid);
+    async function onUser(u) {
+      authReady = true;
+      const was = user;
+      user = u; lastSeenSaved = false; prevLastSeen = 0; menuOpen = false;
+      updateLogin(); renderAcct();
+      if (!u) {
+        loadLocalHidden();
+        if (was) {   // signed out: clear everything personal and return to the first screen
+          selfieDescs.length = 0; selfieDescsB.length = 0; metaA.length = 0; metaB.length = 0;
+          scored = []; searched = false; sel.clear(); renderSelfies();
+          if (screen !== 'admin') go('login');
+        }
+        render();
+        return;
+      }
+      try {
+        const snap = await userDoc().get();
+        const d = snap.exists ? snap.data() : {};
+        prevLastSeen = d.lastSeen || 0;
+        if (d.hidden && d.hidden.length) hidden = new Set(d.hidden);
+        if (selfieDescs.length) {   // a selfie was added before signing in: keep it on the account
+          persistFace();
+          if (screen === 'login') { go('results'); if (FAMILY && !searched) runFind(); }
+        } else if (d.faces && d.faces.length && d.model === MODEL_TAG) {
+          selfieDescs = d.faces.map(dec); metaA = selfieDescs.map(() => ({ thumb: null }));
+          renderSelfies();
+          if (screen === 'login' || screen === 'selfie') { go('results'); if (FAMILY) runFind(); }
+        } else {
+          if (d.faces && d.faces.length) $('selfieErr').textContent = 'Your saved face was made by an older version. Please add a new selfie.';
+          if (screen === 'login') go('selfie');
+        }
+      } catch (e) { setErr('Could not load your saved data (' + (e.message || e.code) + ').'); if (screen === 'login') go('selfie'); }
+    }
+    let persistTimer = null;
+    function persistFace() {
+      if (!user || !fb) return;
+      clearTimeout(persistTimer);
+      persistTimer = setTimeout(() => {
+        userDoc().set({ model: MODEL_TAG, faces: selfieDescs.map(enc), hidden: [...hidden], updatedAt: Date.now() }, { merge: true }).catch(() => { });
+      }, 400);
+    }
+    function persistHidden() {
+      if (user && fb) userDoc().set({ hidden: [...hidden] }, { merge: true }).catch(() => { });
+      else { try { localStorage.setItem('dpf_hidden', JSON.stringify([...hidden])); } catch (e) { } }
+    }
+    function loadLocalHidden() { try { hidden = new Set(JSON.parse(localStorage.getItem('dpf_hidden') || '[]')); } catch (e) { hidden = new Set(); } }
+    async function forgetMe() {
+      if (!user || !confirm('Delete your saved face and settings from this account?')) return;
+      try {
+        await userDoc().delete();
+        selfieDescs.length = 0; metaA.length = 0; hidden = new Set(); prevLastSeen = 0;
+        renderSelfies(); scored = []; searched = false; render();
+        setStatus('Your saved data was deleted.');
+        go('selfie');
+      } catch (e) { setErr('Could not delete: ' + (e.message || e.code)); }
+    }
 
-function saveBlob(blob, name) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = name;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-}
-async function fetchFile(f, mode) {
-  if (mode === 'web') {
-    try {
-      const r = await fetch(thumbAt(f, 2000));
-      if (r.ok) return { blob: await r.blob(), name: f.name.replace(/\.[^.]+$/, '') + '.jpg' };
-    } catch (e) {}
-  }
-  return { blob: await fetchOriginal(f), name: f.name };
-}
-function setDl(on, text) {
-  dlBusy = on; $('dlRow').hidden = !on;
-  if (text) $('dlStatus').textContent = text;
-  updateDlBtn();
-}
-$('dlBtn').addEventListener('click', async () => {
-  if (dlBusy || !hits.length) return;
-  const list = sel.size ? hits.filter(h => sel.has(h.f.id)).map(h => h.f) : hits.map(h => h.f);
-  const mode = $('dlMode').value;
-  if (mode === 'orig') {
-    const mb = list.reduce((n, f) => n + (parseInt(f.size) || 0), 0) / 1e6;
-    if (mb > 800 && !confirm(`These photos are about ${Math.round(mb)} MB in total at original quality. Continue? (Web size is much smaller.)`)) return;
-  }
-  dlCancel = false;
-  setDl(true, 'Starting…');
-  setErr('');
-  try {
-    await freshen();
-    if (list.length === 1) {
-      const r = await fetchFile(list[0], mode);
-      saveBlob(r.blob, r.name);
-    } else {
-      await loadOnce('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
-      const budget = mode === 'orig' ? 250e6 : 120e6;   // keeps each ZIP small enough for phones
-      let zip = new JSZip(), used = 0, count = 0, part = 1, failed = 0;
-      const names = new Set();
-      const flush = async () => {
-        if (!count) return;
-        setDl(true, `Packing ZIP part ${part}…`);
-        const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
-        saveBlob(blob, `my-photos-part${part}.zip`);
-        part++; zip = new JSZip(); used = 0; count = 0;
-      };
-      for (let i = 0; i < list.length && !dlCancel; i++) {
-        setDl(true, `Downloading ${i + 1} of ${list.length}…`);
+    /* =====================================================================
+       SEARCH, MATCH LIST
+       ===================================================================== */
+    const isNew = h => prevLastSeen && (Date.parse(h.f.createdTime || '') || 0) > prevLastSeen;
+    function syncSeg() { document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.v === $('sortBy').value)); }
+    function render() {
+      const t = parseFloat($('thr').value);
+      $('thrVal').textContent = t.toFixed(2);
+      hits = scored.filter(s => s.d <= t && !hidden.has(s.f.id));
+      if ($('sortBy').value === 'newest') hits.sort((a, b) => (Date.parse(b.f.createdTime || '') || 0) - (Date.parse(a.f.createdTime || '') || 0));
+      else hits.sort((a, b) => a.d - b.d);
+      syncSeg();
+      for (const id of [...sel]) if (!hits.some(h => h.f.id === id)) sel.delete(id);
+      const n = hits.length;
+      $('count').textContent = n + ' match' + (n === 1 ? '' : 'es');
+      $('resTitle').textContent = !searched ? 'Your photos' : (n ? `${n} photo${n === 1 ? '' : 's'} of you` : 'No photos yet');
+      $('grid').innerHTML = '';
+      hits.forEach((h, i) => {
+        const d = document.createElement('div');
+        d.className = 'tile'; d.dataset.i = i;
+        d.style.setProperty('--d', Math.min(i, 14) * 60 + 'ms');
+        const src = h.f.thumbnailLink ? thumbAt(h.f, 400) : '';
+        d.innerHTML = `<div class="ph"><img src="${src}" alt="" onload="this.classList.add('on');this.parentNode.classList.add('loaded')" onerror="this.parentNode.classList.add('loaded')"></div><div class="chk${sel.has(h.f.id) ? ' on' : ''}" role="checkbox" aria-label="Select photo"></div>${isNew(h) ? '<span class="newtag">New</span>' : ''}<span class="pct">${((1 - h.d) * 100).toFixed(0)}%</span>`;
+        $('grid').appendChild(d);
+      });
+      const nNew = hits.filter(isNew).length;
+      $('newBanner').hidden = !(user && nNew);
+      if (nNew) $('newBanner').textContent = `${nNew} new photo${nNew === 1 ? '' : 's'} of you since your last visit`;
+      $('hiddenBar').hidden = !hidden.size;
+      $('hiddenTxt').textContent = `${hidden.size} photo${hidden.size === 1 ? '' : 's'} hidden`;
+      const emp = $('empty');
+      emp.hidden = !(searched && !n);
+      if (!emp.hidden) {
+        emp.textContent = scored.length
+          ? 'Nothing matches at this strictness. Open Fine-tune and move the slider toward looser, or try a different selfie.'
+          : (selfieDescsB.length ? 'No photos with both of you yet. New photos are added over time.' : 'No photos of you yet. New photos are added over time, so check back later.');
+      }
+      $('recheck').disabled = !n;
+      updateDlBtn();
+    }
+    document.querySelectorAll('#seg button').forEach(b => b.addEventListener('click', () => { $('sortBy').value = b.dataset.v; render(); }));
+    $('tuneBtn').addEventListener('click', () => { const open = $('tune').hidden; $('tune').hidden = !open; $('tuneBtn').setAttribute('aria-expanded', String(open)); });
+    $('thr').addEventListener('input', render);
+    $('sortBy').addEventListener('change', render);
+    $('restoreHidden').addEventListener('click', () => { hidden = new Set(); persistHidden(); render(); });
+    $('grid').addEventListener('error', e => {   // preview links expire: refresh them once
+      if (e.target.tagName === 'IMG' && !render.relisted) { render.relisted = true; relist().then(render).catch(() => { }).finally(() => setTimeout(() => { render.relisted = false; }, 60000)); }
+    }, true);
+
+    async function runFind() {
+      if (!selfieDescs.length) return setErr('Add at least one selfie with a detectable face.');
+      go('results');
+      if (FAMILY && indexLoading) {   // index still loading: queue the search quietly
+        pendingFind = true;
+        setLoadText('Almost ready. Your photos appear as soon as the index finishes loading.');
+        $('gridLoad').hidden = false;
+        return;
+      }
+      showLoad('Searching your photos…');
+      try { await runFindInner(); } finally { hideLoad(); }
+    }
+    async function runFindInner() {
+      if (busy) return;
+      setErr(''); setProg(0);
+      let ctx;
+      try { ctx = preflight(); } catch (e) { return setErr(e.message); }
+      if (!selfieDescs.length) return setErr('Add at least one selfie with a detectable face.');
+      if (!index.size && !$('autoupd').checked) return setErr(FAMILY ? 'The photo index is not available yet. Please ask the person who set this up.' : 'The index is empty. Load an index file or build one first.');
+      stopFlag = false; setBusy(true);
+      try {
+        await withWakeLock(async () => {
+          await freshen();
+          const files = (FAMILY && listing.length) ? listing : await listFolder(ctx.id, ctx.key);
+          if ($('autoupd').checked) {
+            const todo = files.filter(f => !index.has(f.id));
+            if (todo.length) {
+              if (todo.length > 300 && !confirm(`${todo.length} photos are not in the index and will be scanned first. This can take a while. Continue?`)) throw new Error('Cancelled.');
+              await scanFiles(todo, ctx.key);
+            }
+          }
+          if (stopFlag) { setStatus('Stopped.'); return; }
+          const byId = new Map(files.map(f => [f.id, f]));
+          scored = [];
+          for (const [id, faces] of index) {
+            const f = byId.get(id);
+            if (!f || !faces.length) continue;
+            const best = scoreFaces(faces);
+            if (best < CUTOFF) scored.push({ f, d: best });
+          }
+          searched = true;
+          setProg(100);
+          setStatus(`Searched ${index.size} indexed photos.`);
+          render();
+          if (user && fb && !lastSeenSaved) { lastSeenSaved = true; userDoc().set({ lastSeen: Date.now() }, { merge: true }).catch(() => { }); }
+        });
+      } catch (e) { setErr(e.message); }
+      setBusy(false); updateIdxInfo();
+    }
+    $('find').addEventListener('click', runFind);
+
+    /* ---- re-check: re-score only the matches at a higher resolution ---- */
+    $('recheck').addEventListener('click', async () => {
+      if (busy || dlBusy || !hits.length || !selfieDescs.length) return;
+      setErr('');
+      showLoad('Re-checking matches…');
+      let dropped = 0;
+      try {
+        await ensureModels();
+        await freshen();
+        const list = hits.slice(), t = parseFloat($('thr').value);
+        for (let i = 0; i < list.length; i++) {
+          setLoadText(`Looking at match ${i + 1} of ${list.length} again…`);
+          try {
+            const img = await getImage(list[i].f, getKey(), 2000);
+            const faces = (await embedFaces(img)).filter(f => f.size >= 24).map(f => prep(f.vec));
+            list[i].d = scoreFaces(faces);
+            if (list[i].d > t) dropped++;
+          } catch (e) { /* keep the old score */ }
+        }
+        setStatus(`Re-checked ${list.length} photos. ${dropped} no longer match.`);
+      } catch (e) { setErr('Re-check failed: ' + (e.message || 'error')); }
+      hideLoad();
+      render();
+    });
+
+    /* ---- "not me" ---- */
+    function hideIds(ids) {
+      ids.forEach(id => hidden.add(id));
+      sel.clear();
+      persistHidden();
+    }
+    $('hideSel').addEventListener('click', () => { if (sel.size) { hideIds([...sel]); render(); } });
+
+    /* =====================================================================
+       DOWNLOADS
+       ===================================================================== */
+    function updateDlBtn() {
+      const n = sel.size;
+      $('dlbar').hidden = !hits.length;
+      $('dlBtn').textContent = n ? `Download selected (${n})` : `Download all (${hits.length})`;
+      $('dlBtn').disabled = !hits.length || dlBusy;
+      $('selAll').disabled = !hits.length;
+      $('hideSel').hidden = $('selNone').hidden = !n;
+    }
+    $('grid').addEventListener('click', e => {
+      const tile = e.target.closest('.tile');
+      if (!tile) return;
+      const i = +tile.dataset.i, h = hits[i];
+      if (e.target.closest('.chk')) {
+        const c = tile.querySelector('.chk');
+        if (sel.has(h.f.id)) { sel.delete(h.f.id); c.classList.remove('on'); } else { sel.add(h.f.id); c.classList.add('on'); }
+        updateDlBtn();
+        return;
+      }
+      openViewer(i);
+    });
+    $('selAll').addEventListener('click', () => { hits.forEach(h => sel.add(h.f.id)); render(); });
+    $('selNone').addEventListener('click', () => { sel.clear(); render(); });
+
+    function saveBlob(blob, name) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    }
+    async function fetchFile(f, mode) {
+      if (mode === 'web') {
         try {
-          const r = await fetchFile(list[i], mode);
-          if (used + r.blob.size > budget && count) await flush();
-          let nm = r.name, k = 1;
-          while (names.has(nm)) nm = r.name.replace(/(\.[^.]*)?$/, `-${k++}$1`);
-          names.add(nm);
-          zip.file(nm, r.blob);
-          used += r.blob.size; count++;
-        } catch (e) { failed++; }
+          const r = await fetch(thumbAt(f, 2000));
+          if (r.ok) return { blob: await r.blob(), name: f.name.replace(/\.[^.]+$/, '') + '.jpg' };
+        } catch (e) { }
       }
-      await flush();
-      if (failed) setErr(`${failed} photo(s) could not be downloaded (Google may be limiting downloads for a moment). Try those again in a few minutes.`);
+      return { blob: await fetchOriginal(f), name: f.name };
     }
-  } catch (e) { setErr('Download failed: ' + e.message); }
-  setDl(false);
-});
-$('dlCancel').addEventListener('click', () => { dlCancel = true; });
-
-/* =====================================================================
-   PHOTO VIEWER (adaptive quality, swipe, Back button closes it)
-   ===================================================================== */
-const preloaded = new Set();
-let loadEma = null;
-function noteLoad(dt) { loadEma = loadEma === null ? dt : 0.5 * loadEma + 0.5 * dt; }
-function connSlow() { const c = navigator.connection; return !!c && (c.saveData === true || /^(slow-2g|2g|3g)$/.test(c.effectiveType || '')); }
-function wantHD() {
-  const m = $('vq').value;
-  if (m === 'low') return false;
-  if (m === 'high') return true;
-  if (connSlow()) return false;
-  return loadEma !== null && loadEma < 500;
-}
-let vi = -1;
-function showV() {
-  const f = hits[vi].f, my = vi, img = $('vimg');
-  $('vcount').textContent = `${vi + 1} / ${hits.length}`;
-  $('vmsg').textContent = '';
-  img.classList.remove('on');
-  $('vspin').hidden = false;
-  const lowUrl = thumbAt(f, 800), wasPreloaded = preloaded.has(lowUrl), t0 = performance.now();
-  let retried = false;
-  img.onload = () => {
-    if (my !== vi) return;
-    img.classList.add('on'); $('vspin').hidden = true;
-    if (!wasPreloaded) noteLoad(performance.now() - t0);
-    if (wantHD()) {
-      const hiUrl = thumbAt(hits[my] ? hits[my].f : f, 1600), hi = new Image();
-      hi.onload = () => { if (my === vi) { img.onload = null; img.src = hiUrl; $('vcount').textContent = `${vi + 1} / ${hits.length} · HD`; } };
-      hi.src = hiUrl;
+    function setDl(on, text) {
+      dlBusy = on; $('dlRow').hidden = !on;
+      if (text) $('dlStatus').textContent = text;
+      updateDlBtn();
     }
-  };
-  img.onerror = async () => {
-    if (my !== vi) return;
-    if (!retried) {   // preview link may have expired: refresh the listing once and retry
-      retried = true;
-      try { await relist(); if (my === vi && hits[my]) { img.src = thumbAt(hits[my].f, 800); return; } } catch (e) {}
-    }
-    $('vspin').hidden = true; $('vmsg').textContent = 'Could not load this photo.';
-  };
-  img.src = lowUrl;
-  const nxt = hits[vi + 1];
-  if (nxt) {
-    const u = thumbAt(nxt.f, 800);
-    if (!preloaded.has(u)) { preloaded.add(u); const p = new Image(), t1 = performance.now(); p.onload = () => noteLoad(performance.now() - t1); p.src = u; }
-  }
-  $('vprev').style.visibility = vi > 0 ? 'visible' : 'hidden';
-  $('vnext').style.visibility = vi < hits.length - 1 ? 'visible' : 'hidden';
-}
-function openViewer(i) {
-  vi = i; $('viewer').hidden = false; document.body.style.overflow = 'hidden';
-  if (!(history.state && history.state.viewer)) history.pushState({ viewer: 1 }, '', location.href);
-  showV();
-}
-function closeViewer(fromBack) {
-  $('viewer').hidden = true; document.body.style.overflow = ''; $('vimg').removeAttribute('src'); vi = -1;
-  if (fromBack !== true && history.state && history.state.viewer) history.back();
-}
-window.addEventListener('popstate', () => { if (!$('viewer').hidden) closeViewer(true); });
-function stepV(d) { const n = vi + d; if (n >= 0 && n < hits.length) { vi = n; showV(); } }
-try { const q = localStorage.getItem('dpf_q'); if (q) $('vq').value = q; } catch (e) {}
-$('vq').addEventListener('change', () => { try { localStorage.setItem('dpf_q', $('vq').value); } catch (e) {} if (vi >= 0) showV(); });
-$('vclose').addEventListener('click', () => closeViewer());
-$('vprev').addEventListener('click', () => stepV(-1));
-$('vnext').addEventListener('click', () => stepV(1));
-document.addEventListener('keydown', e => {
-  if ($('viewer').hidden) return;
-  if (e.key === 'Escape') closeViewer();
-  else if (e.key === 'ArrowLeft') stepV(-1);
-  else if (e.key === 'ArrowRight') stepV(1);
-});
-let tx = null;
-$('vstage').addEventListener('touchstart', e => { tx = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
-$('vstage').addEventListener('touchend', e => {
-  if (tx === null) return;
-  const dx = e.changedTouches[0].clientX - tx; tx = null;
-  if (Math.abs(dx) > 60) stepV(dx < 0 ? 1 : -1);
-}, { passive: true });
-$('vnot').addEventListener('click', () => {
-  if (vi < 0) return;
-  const keep = vi;
-  hideIds([hits[vi].f.id]);
-  render();
-  if (!hits.length) closeViewer(); else { vi = Math.min(keep, hits.length - 1); showV(); }
-});
-$('vdl').addEventListener('click', async () => {
-  if (vi < 0) return;
-  const f = hits[vi].f, b = $('vdl');
-  b.disabled = true; b.textContent = 'Downloading…'; $('vmsg').textContent = '';
-  try { saveBlob(await fetchOriginal(f), f.name); }
-  catch (e) {
-    const m = $('vmsg');
-    m.textContent = 'Download failed (' + e.message + '). ';
-    const a = document.createElement('a');
-    a.href = f.webViewLink || `https://drive.google.com/file/d/${f.id}/view`; a.target = '_blank'; a.rel = 'noopener';
-    a.textContent = 'Open in Drive instead';
-    m.appendChild(a);
-  }
-  b.disabled = false; b.textContent = 'Download';
-});
-
-/* =====================================================================
-   START-UP
-   ===================================================================== */
-if (!LOCKED) { try { $('key').value = localStorage.getItem('dpf_key') || ''; $('folder').value = localStorage.getItem('dpf_folder') || ''; } catch (e) {} }
-loadLocalHidden();
-renderSelfies();
-updateIdxInfo();
-render();
-
-if (LOCKED && CONFIG.INDEX_FOLDER_URL) {
-  indexLoading = true;
-  setStatus('Loading the photo index in the background…');
-  (async () => {
-    try {
-      try { await loadRemoteIndex(); }
-      catch (e) { if (FAMILY) throw e; setErr('Could not load the saved index (' + e.message + '). You can load a file instead.'); }
-      if (FAMILY || ADMIN) {
-        stopFlag = false;
-        await listFolder(folderId(getFolder()), getKey());
-        updateAdminStats();
+    $('dlBtn').addEventListener('click', async () => {
+      if (dlBusy || !hits.length) return;
+      const list = sel.size ? hits.filter(h => sel.has(h.f.id)).map(h => h.f) : hits.map(h => h.f);
+      const mode = $('dlMode').value;
+      if (mode === 'orig') {
+        const mb = list.reduce((n, f) => n + (parseInt(f.size) || 0), 0) / 1e6;
+        if (mb > 800 && !confirm(`These photos are about ${Math.round(mb)} MB in total at original quality. Continue? (Web size is much smaller.)`)) return;
       }
-      setStatus(FAMILY ? `Ready. ${index.size} photos indexed. Add your selfie to find your photos.` : 'Index loaded from Drive.');
-    } catch (e) { setErr(e.message); }
-    finally {
-      indexLoading = false; updateIdxInfo();
-      if (pendingFind) {   // a selfie was added while the index was still loading
-        pendingFind = false;
-        if (!loadCount) $('gridLoad').hidden = true;
-        if (selfieDescs.length) runFind();
-      }
+      dlCancel = false;
+      setDl(true, 'Starting…');
+      setErr('');
+      try {
+        await freshen();
+        if (list.length === 1) {
+          const r = await fetchFile(list[0], mode);
+          saveBlob(r.blob, r.name);
+        } else {
+          await loadOnce('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+          const budget = mode === 'orig' ? 250e6 : 120e6;   // keeps each ZIP small enough for phones
+          let zip = new JSZip(), used = 0, count = 0, part = 1, failed = 0;
+          const names = new Set();
+          const flush = async () => {
+            if (!count) return;
+            setDl(true, `Packing ZIP part ${part}…`);
+            const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+            saveBlob(blob, `my-photos-part${part}.zip`);
+            part++; zip = new JSZip(); used = 0; count = 0;
+          };
+          for (let i = 0; i < list.length && !dlCancel; i++) {
+            setDl(true, `Downloading ${i + 1} of ${list.length}…`);
+            try {
+              const r = await fetchFile(list[i], mode);
+              if (used + r.blob.size > budget && count) await flush();
+              let nm = r.name, k = 1;
+              while (names.has(nm)) nm = r.name.replace(/(\.[^.]*)?$/, `-${k++}$1`);
+              names.add(nm);
+              zip.file(nm, r.blob);
+              used += r.blob.size; count++;
+            } catch (e) { failed++; }
+          }
+          await flush();
+          if (failed) setErr(`${failed} photo(s) could not be downloaded (Google may be limiting downloads for a moment). Try those again in a few minutes.`);
+        }
+      } catch (e) { setErr('Download failed: ' + e.message); }
+      setDl(false);
+    });
+    $('dlCancel').addEventListener('click', () => { dlCancel = true; });
+
+    /* =====================================================================
+       PHOTO VIEWER (adaptive quality, swipe, Back button closes it)
+       ===================================================================== */
+    const preloaded = new Set();
+    let loadEma = null;
+    function noteLoad(dt) { loadEma = loadEma === null ? dt : 0.5 * loadEma + 0.5 * dt; }
+    function connSlow() { const c = navigator.connection; return !!c && (c.saveData === true || /^(slow-2g|2g|3g)$/.test(c.effectiveType || '')); }
+    function wantHD() {
+      const m = $('vq').value;
+      if (m === 'low') return false;
+      if (m === 'high') return true;
+      if (connSlow()) return false;
+      return loadEma !== null && loadEma < 500;
     }
-  })();
-}
-initFirebase();
-// warm up the face tools shortly after the page appears (not needed if a saved face is used)
-if (FAMILY) setTimeout(() => { if (!selfieDescs.length) ensureModels().catch(() => {}); }, 4000);
-</script>
+    let vi = -1;
+    function showV() {
+      const f = hits[vi].f, my = vi, img = $('vimg');
+      $('vcount').textContent = `${vi + 1} / ${hits.length}`;
+      $('vmsg').textContent = '';
+      img.classList.remove('on');
+      $('vspin').hidden = false;
+      const lowUrl = thumbAt(f, 800), wasPreloaded = preloaded.has(lowUrl), t0 = performance.now();
+      let retried = false;
+      img.onload = () => {
+        if (my !== vi) return;
+        img.classList.add('on'); $('vspin').hidden = true;
+        if (!wasPreloaded) noteLoad(performance.now() - t0);
+        if (wantHD()) {
+          const hiUrl = thumbAt(hits[my] ? hits[my].f : f, 1600), hi = new Image();
+          hi.onload = () => { if (my === vi) { img.onload = null; img.src = hiUrl; $('vcount').textContent = `${vi + 1} / ${hits.length} · HD`; } };
+          hi.src = hiUrl;
+        }
+      };
+      img.onerror = async () => {
+        if (my !== vi) return;
+        if (!retried) {   // preview link may have expired: refresh the listing once and retry
+          retried = true;
+          try { await relist(); if (my === vi && hits[my]) { img.src = thumbAt(hits[my].f, 800); return; } } catch (e) { }
+        }
+        $('vspin').hidden = true; $('vmsg').textContent = 'Could not load this photo.';
+      };
+      img.src = lowUrl;
+      const nxt = hits[vi + 1];
+      if (nxt) {
+        const u = thumbAt(nxt.f, 800);
+        if (!preloaded.has(u)) { preloaded.add(u); const p = new Image(), t1 = performance.now(); p.onload = () => noteLoad(performance.now() - t1); p.src = u; }
+      }
+      $('vprev').style.visibility = vi > 0 ? 'visible' : 'hidden';
+      $('vnext').style.visibility = vi < hits.length - 1 ? 'visible' : 'hidden';
+    }
+    function openViewer(i) {
+      vi = i; $('viewer').hidden = false; document.body.style.overflow = 'hidden';
+      if (!(history.state && history.state.viewer)) history.pushState({ viewer: 1 }, '', location.href);
+      showV();
+    }
+    function closeViewer(fromBack) {
+      $('viewer').hidden = true; document.body.style.overflow = ''; $('vimg').removeAttribute('src'); vi = -1;
+      if (fromBack !== true && history.state && history.state.viewer) history.back();
+    }
+    window.addEventListener('popstate', () => { if (!$('viewer').hidden) closeViewer(true); });
+    function stepV(d) { const n = vi + d; if (n >= 0 && n < hits.length) { vi = n; showV(); } }
+    try { const q = localStorage.getItem('dpf_q'); if (q) $('vq').value = q; } catch (e) { }
+    $('vq').addEventListener('change', () => { try { localStorage.setItem('dpf_q', $('vq').value); } catch (e) { } if (vi >= 0) showV(); });
+    $('vclose').addEventListener('click', () => closeViewer());
+    $('vprev').addEventListener('click', () => stepV(-1));
+    $('vnext').addEventListener('click', () => stepV(1));
+    document.addEventListener('keydown', e => {
+      if ($('viewer').hidden) return;
+      if (e.key === 'Escape') closeViewer();
+      else if (e.key === 'ArrowLeft') stepV(-1);
+      else if (e.key === 'ArrowRight') stepV(1);
+    });
+    let tx = null;
+    $('vstage').addEventListener('touchstart', e => { tx = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+    $('vstage').addEventListener('touchend', e => {
+      if (tx === null) return;
+      const dx = e.changedTouches[0].clientX - tx; tx = null;
+      if (Math.abs(dx) > 60) stepV(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    $('vnot').addEventListener('click', () => {
+      if (vi < 0) return;
+      const keep = vi;
+      hideIds([hits[vi].f.id]);
+      render();
+      if (!hits.length) closeViewer(); else { vi = Math.min(keep, hits.length - 1); showV(); }
+    });
+    $('vdl').addEventListener('click', async () => {
+      if (vi < 0) return;
+      const f = hits[vi].f, b = $('vdl');
+      b.disabled = true; b.textContent = 'Downloading…'; $('vmsg').textContent = '';
+      try { saveBlob(await fetchOriginal(f), f.name); }
+      catch (e) {
+        const m = $('vmsg');
+        m.textContent = 'Download failed (' + e.message + '). ';
+        const a = document.createElement('a');
+        a.href = f.webViewLink || `https://drive.google.com/file/d/${f.id}/view`; a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = 'Open in Drive instead';
+        m.appendChild(a);
+      }
+      b.disabled = false; b.textContent = 'Download';
+    });
+
+    /* =====================================================================
+       START-UP
+       ===================================================================== */
+    if (!LOCKED) { try { $('key').value = localStorage.getItem('dpf_key') || ''; $('folder').value = localStorage.getItem('dpf_folder') || ''; } catch (e) { } }
+    loadLocalHidden();
+    renderSelfies();
+    updateIdxInfo();
+    render();
+
+    if (LOCKED && CONFIG.INDEX_FOLDER_URL) {
+      indexLoading = true;
+      setStatus('Loading the photo index in the background…');
+      (async () => {
+        try {
+          try { await loadRemoteIndex(); }
+          catch (e) { if (FAMILY) throw e; setErr('Could not load the saved index (' + e.message + '). You can load a file instead.'); }
+          if (FAMILY || ADMIN) {
+            stopFlag = false;
+            await listFolder(folderId(getFolder()), getKey());
+            updateAdminStats();
+          }
+          setStatus(FAMILY ? '' : 'Index loaded from Drive.');
+        } catch (e) { setErr(e.message); }
+        finally {
+          indexLoading = false; updateIdxInfo();
+          if (pendingFind) {   // a selfie was added while the index was still loading
+            pendingFind = false;
+            if (!loadCount) $('gridLoad').hidden = true;
+            if (selfieDescs.length) runFind();
+          }
+        }
+      })();
+    }
+    if (!LOCKED || ADMIN) go('admin');
+    else if (CONFIG.FIREBASE) { go('login'); updateLogin(); setTimeout(() => { if (!authReady) { authReady = true; updateLogin(); } }, 6000); }
+    else go('selfie');
+    initFirebase();
+    // warm up the face tools shortly after the page appears (not needed if a saved face is used)
+    if (FAMILY) setTimeout(() => { if (!selfieDescs.length) ensureModels().catch(() => { }); }, 4000);
+  </script>
 </body>
+
 </html>
