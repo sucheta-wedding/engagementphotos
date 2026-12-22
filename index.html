@@ -1598,7 +1598,7 @@
         <div class="tune" id="tune" hidden>
           <div class="block">
             <h2>How strict should the match be?</h2>
-            <input type="range" id="thr" min="0.3" max="0.8" step="0.01" value="0.40" aria-label="Match strictness">
+            <input type="range" id="thr" min="0.3" max="0.8" step="0.01" value="0.46" aria-label="Match strictness">
             <div class="ends"><span>Stricter, fewer lookalikes</span><span>Looser, more photos</span></div>
             <span id="thrVal" hidden></span>
           </div>
@@ -1787,10 +1787,10 @@
     const getKey = () => (CONFIG.API_KEY || $('key').value).trim();
 
     const MODELS = {
-      faceapi: { cfg: null, thr: 0.40 },   // the original model (face-api.js): 128-number fingerprints, straight-line distance
-      insightface: { cfg: { description: { enabled: false }, insightface: { enabled: true, modelPath: 'https://vladmandic.github.io/insightface/models/insightface-mobilenet-swish.json' } }, thr: 0.40 },
-      mobilefacenet: { cfg: { description: { enabled: false }, mobilefacenet: { enabled: true, modelPath: 'https://vladmandic.github.io/human-models/models/mobilefacenet.json' } }, thr: 0.40 },
-      faceres: { cfg: { description: { enabled: true } }, thr: 0.40 }
+      faceapi: { cfg: null, thr: 0.46 },   // the original model (face-api.js): 128-number fingerprints, straight-line distance
+      insightface: { cfg: { description: { enabled: false }, insightface: { enabled: true, modelPath: 'https://vladmandic.github.io/insightface/models/insightface-mobilenet-swish.json' } }, thr: 0.46 },
+      mobilefacenet: { cfg: { description: { enabled: false }, mobilefacenet: { enabled: true, modelPath: 'https://vladmandic.github.io/human-models/models/mobilefacenet.json' } }, thr: 0.46 },
+      faceres: { cfg: { description: { enabled: true } }, thr: 0.46 }
     };
     const MODEL = MODELS[CONFIG.MODEL] ? CONFIG.MODEL : 'faceapi';
     const ENGINE = MODEL === 'faceapi' ? 'faceapi' : 'human';
