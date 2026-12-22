@@ -3,8 +3,16 @@
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Photo Finder</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#161a3a">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Photo Finder">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;600;700;800&display=swap"
@@ -181,7 +189,7 @@
       gap: 12px;
       max-width: 1100px;
       margin: 0 auto;
-      padding: 14px 20px;
+      padding: calc(14px + env(safe-area-inset-top)) 20px 14px;
       position: relative
     }
 
@@ -341,7 +349,7 @@
     .stage {
       max-width: 520px;
       margin: 0 auto;
-      padding: 22px 24px 48px;
+      padding: calc(22px + env(safe-area-inset-top)) 24px calc(48px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -626,7 +634,7 @@
     .wrap {
       max-width: 1100px;
       margin: 0 auto;
-      padding: 6px 20px 130px
+      padding: 6px 20px calc(130px + env(safe-area-inset-bottom))
     }
 
     .res-head {
@@ -858,6 +866,26 @@
       padding: 2px 7px
     }
 
+    .tile.settled .ph img {
+      opacity: 1;
+      filter: none;
+      transform: none;
+      transition: none
+    }
+
+    .opt {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 6px 0;
+      cursor: pointer
+    }
+
+    .opt input {
+      margin-top: 5px;
+      accent-color: #f6b53b
+    }
+
     .chk {
       position: absolute;
       top: 8px;
@@ -905,7 +933,7 @@
     .dlbar {
       position: fixed;
       left: 50%;
-      bottom: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom));
       transform: translateX(-50%);
       z-index: 20;
       width: max-content;
@@ -1039,7 +1067,7 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 96px;
+      bottom: calc(96px + env(safe-area-inset-bottom));
       transform: translateX(-50%);
       z-index: 80;
       width: min(92vw, 430px);
@@ -1183,6 +1211,52 @@
     .toast-sub .linkbtn {
       color: #fff;
       padding: 2px 4px
+    }
+
+    /* install sheet */
+    .sheet {
+      background: var(--surface);
+      color: var(--fg);
+      border-radius: 24px;
+      padding: 24px;
+      max-width: 400px;
+      width: 100%;
+      text-align: left;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .45)
+    }
+
+    .sheet h2 {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 26px;
+      margin-bottom: 8px
+    }
+
+    .sheet ol {
+      margin: 12px 0 18px;
+      padding-left: 22px
+    }
+
+    .sheet li {
+      margin: 8px 0
+    }
+
+    .sheet .warn {
+      background: rgba(246, 181, 59, .18);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 14px
+    }
+
+    .sheet svg {
+      width: 18px;
+      height: 18px;
+      vertical-align: -3px
+    }
+
+    .install {
+      margin-top: 10px
     }
 
     /* camera */
@@ -1432,6 +1506,7 @@
             Continue with Google
           </button>
           <button class="linkbtn" id="skipLogin" type="button">Continue without signing in</button>
+          <button class="linkbtn install" data-install type="button" hidden>Install on your phone</button>
         </div>
         <p class="err" id="lerr"></p>
         <p class="fine" id="privacy"></p>
@@ -1489,6 +1564,7 @@
           <label id="autoLbl"><input type="checkbox" id="autoupd" checked> Also scan photos added since the index was
             built</label>
         </div>
+        <button class="linkbtn install" data-install type="button" hidden>Install on your phone</button>
         <p class="status" id="sstatus" style="margin-top:16px"></p>
         <p class="err" id="serr"></p>
       </div>
@@ -1532,6 +1608,15 @@
               <button class="btn sm" id="recheck" type="button" disabled>Re-check matches</button>
               <span class="status">Looks at each match again in more detail.</span>
             </div>
+          </div>
+          <div class="block">
+            <h2>When you save photos</h2>
+            <label class="opt"><input type="radio" name="gdate" value="today" checked><span>Show them under today's date
+                in my gallery</span></label>
+            <label class="opt"><input type="radio" name="gdate" value="keep"><span>Keep the date the photo was
+                taken</span></label>
+            <p class="status">This applies to original-quality photos. The smaller copies already show under today's
+              date.</p>
           </div>
           <div class="block">
             <details id="withBox">
@@ -1631,6 +1716,17 @@
     </section>
   </main>
 
+  <div class="modal" id="installSheet" hidden role="dialog" aria-label="Install the app">
+    <div class="sheet">
+      <h2>Install Photo Finder</h2>
+      <p class="status">Open it from your home screen like any other app.</p>
+      <div class="warn" id="inAppWarn" hidden>You opened this link inside another app. Open it in Chrome or Safari
+        first, then install from there.</div>
+      <ol id="installSteps"></ol>
+      <button class="btn" id="installClose" type="button" style="width:100%">Got it</button>
+    </div>
+  </div>
+
   <div class="toast" id="dlToast" role="status" aria-live="polite" hidden>
     <div class="toast-top"><span class="toast-icon" aria-hidden="true"></span><strong id="dtTitle"></strong><span
         id="dtPct"></span></div>
@@ -1716,6 +1812,9 @@
     let indexLoading = false, pendingFind = false, searched = false;
     let dlBusy = false, dlCancel = false;
     let user = null, fb = null, prevLastSeen = 0, lastSeenSaved = false;
+    let restored = false, visitAt = 0, snapTimer = null, renderedIds = new Set(), activeAbort = null;
+    const thumbCache = new Map(), thumbUrls = new Map();
+    const STALL_MS = CONFIG.STALL_MS || 20000;
 
     /* ---------- small helpers ---------- */
     const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -1797,11 +1896,17 @@
     /* ---------- screens ---------- */
     let screen = '', authReady = false, menuOpen = false;
     const THEMES = { login: 'night', selfie: 'night', results: 'day', admin: 'day' };
+    function setThemeColor(name) {
+      const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+      const c = (name === 'login' || name === 'selfie') ? '#161a3a' : (dark ? '#10132b' : '#eef0f7');
+      const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', c);
+    }
     function go(name) {
       if (screen === name) return;
       screen = name;
       for (const n of ['login', 'selfie', 'results', 'admin']) $('s-' + n).hidden = n !== name;
       document.body.dataset.theme = THEMES[name];
+      setThemeColor(name);
       $('appbar').hidden = name === 'login';
       $('toAdmin').hidden = !((ADMIN || !LOCKED) && name !== 'admin');
       $('steps').hidden = name === 'admin';
@@ -2003,6 +2108,10 @@
       const db = await idbOpen();
       return new Promise((res, rej) => { const tx = db.transaction('kv', 'readonly'); const q = tx.objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
     }
+    async function idbDel(k) {
+      const db = await idbOpen();
+      return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete(k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+    }
     async function autosave() {
       try { await idbSet(IDX_KEY, serialize()); lastSavedCount = index.size; } catch (e) { }
     }
@@ -2146,13 +2255,130 @@
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) freshen(); });
 
+    function thumbSrc(f) {
+      const b = thumbCache.get(f.id);
+      if (b) { let u = thumbUrls.get(f.id); if (!u) { u = URL.createObjectURL(b); thumbUrls.set(f.id, u); } return u; }
+      return f.thumbnailLink ? thumbAt(f, 400) : '';
+    }
     function thumbAt(f, n) {
       return f.thumbnailLink ? f.thumbnailLink.replace(/=s\d+$/, '=s' + n) : `https://drive.google.com/thumbnail?id=${f.id}&sz=w${n}`;
     }
-    async function fetchOriginal(f, onBytes, signal) {
-      const r = await fetchRetry(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media&supportsAllDrives=true&key=${getKey()}`, 3, signal);
-      return await readBlob(r, parseInt(f.size) || 0, onBytes);
+    // download a file in a way that survives the browser being put in the background:
+    // if the connection stalls or dies, carry on from the byte we reached
+    async function fetchResumable(url, expected, onBytes, signal, onState) {
+      const chunks = [];
+      let got = 0, total = expected || 0, type = '';
+      for (let attempt = 0; attempt < 10; attempt++) {
+        if (signal && signal.aborted) throw new DOMException('Aborted', 'AbortError');
+        const ac = new AbortController(); activeAbort = ac;
+        const stop = () => ac.abort();
+        if (signal) signal.addEventListener('abort', stop, { once: true });
+        let stall = null;
+        const bump = () => { clearTimeout(stall); stall = setTimeout(stop, STALL_MS); };
+        try {
+          bump();
+          const r = await fetch(url, { signal: ac.signal, headers: got ? { Range: 'bytes=' + got + '-' } : undefined });
+          if (got && r.status === 416) { clearTimeout(stall); return new Blob(chunks, { type }); }   // already had everything
+          if (!r.ok) {
+            let m = String(r.status);
+            try { m = (await r.json()).error.message; } catch (e) { }
+            const retry = r.status === 429 || r.status >= 500 || (r.status === 403 && /rate|quota/i.test(m));
+            if (!retry) { const err = new Error(m); err.fatal = true; throw err; }
+            throw new Error(m);
+          }
+          if (got && r.status === 200) { chunks.length = 0; got = 0; }   // server ignored the range: start again
+          type = r.headers.get('content-type') || type;
+          if (!total) total = got + (parseInt(r.headers.get('content-length')) || 0);
+          const reader = r.body.getReader();
+          for (; ;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value); got += value.length; bump();
+            onBytes && onBytes(got, total);
+          }
+          clearTimeout(stall); activeAbort = null;
+          return new Blob(chunks, { type });
+        } catch (e) {
+          clearTimeout(stall);
+          if (e && e.fatal) throw e;
+          if (signal && signal.aborted) throw e;   // the person pressed Cancel
+          onState && onState('Connection paused. Reconnecting…');
+          await sleep(Math.min(4000, 600 * (attempt + 1)));
+        } finally { if (signal) signal.removeEventListener('abort', stop); }
+      }
+      throw new Error('The connection kept dropping. Please try again.');
     }
+    async function fetchOriginal(f, onBytes, signal, onState) {
+      return await fetchResumable(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media&supportsAllDrives=true&key=${getKey()}`, parseInt(f.size) || 0, onBytes, signal, onState);
+    }
+    // coming back to the page: nudge a stalled download so it carries on straight away
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && dlBusy && activeAbort) { try { activeAbort.abort(); } catch (e) { } } });
+
+    /* ---- EXIF date restamp: gallery apps sort by the date the photo was taken, so downloaded photos
+       land far down the album. Rewriting the date fields (same length, nothing else touched) makes them
+       show under the day they were saved. The original on Drive is never changed. ---- */
+    const dateMode = () => { const r = document.querySelector('input[name=gdate]:checked'); return r ? r.value : 'today'; };
+    function exifStamp(d) { const q = n => String(n).padStart(2, '0'); return `${d.getFullYear()}:${q(d.getMonth() + 1)}:${q(d.getDate())} ${q(d.getHours())}:${q(d.getMinutes())}:${q(d.getSeconds())}`; }
+    function patchTiff(b, t, end, stamp) {
+      const le = b[t] === 0x49;
+      const u16 = o => le ? (b[o] | (b[o + 1] << 8)) : ((b[o] << 8) | b[o + 1]);
+      const u32 = o => (le ? (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) : ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3])) >>> 0;
+      if (t + 8 > end || u16(t + 2) !== 42) return 0;
+      let n = 0;
+      const walk = (off, isExif) => {
+        const o = t + off;
+        if (o + 2 > end) return;
+        const cnt = u16(o);
+        for (let k = 0; k < cnt; k++) {
+          const e = o + 2 + k * 12;
+          if (e + 12 > end) break;
+          const tag = u16(e), type = u16(e + 2), count = u32(e + 4);
+          if (type === 2 && count === 20 && (isExif ? (tag === 0x9003 || tag === 0x9004) : tag === 0x0132)) {
+            const v = t + u32(e + 8);
+            if (v + 20 <= end) { for (let q = 0; q < 19; q++) b[v + q] = stamp.charCodeAt(q); b[v + 19] = 0; n++; }
+          } else if (!isExif && tag === 0x8769) walk(u32(e + 8), true);
+        }
+      };
+      walk(u32(t + 4), false);
+      return n;
+    }
+    function patchXmp(b, s, e, iso) {
+      let txt = '';
+      for (let i = s; i < e; i++) txt += String.fromCharCode(b[i]);
+      const re = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/g;
+      let m, n = 0;
+      while ((m = re.exec(txt))) { for (let q = 0; q < 19; q++) b[s + m.index + q] = iso.charCodeAt(q); n++; }
+      return n;
+    }
+    function patchExifHead(b, stamp) {
+      if (b.length < 4 || b[0] !== 0xFF || b[1] !== 0xD8) return 0;
+      const iso = stamp.slice(0, 10).replace(/:/g, '-') + 'T' + stamp.slice(11);
+      const XMP = 'http://ns.adobe.com/xap/1.0/';
+      let changed = 0, i = 2;
+      while (i + 4 <= b.length && b[i] === 0xFF) {
+        const m = b[i + 1];
+        if (m === 0xDA || m === 0xD9) break;
+        const len = (b[i + 2] << 8) | b[i + 3], s0 = i + 4, e0 = i + 2 + len;
+        if (e0 > b.length) break;
+        if (m === 0xE1) {
+          if (b[s0] === 0x45 && b[s0 + 1] === 0x78 && b[s0 + 2] === 0x69 && b[s0 + 3] === 0x66 && b[s0 + 4] === 0 && b[s0 + 5] === 0) changed += patchTiff(b, s0 + 6, e0, stamp);
+          else { let h = ''; for (let q = 0; q < XMP.length && s0 + q < e0; q++) h += String.fromCharCode(b[s0 + q]); if (h === XMP) changed += patchXmp(b, s0, e0, iso); }
+        }
+        i = e0;
+      }
+      return changed;
+    }
+    async function restampBlob(blob) {
+      try {
+        const headLen = Math.min(blob.size, 262144);
+        const head = new Uint8Array(await blob.slice(0, headLen).arrayBuffer());
+        if (!patchExifHead(head, exifStamp(new Date()))) return blob;
+        return new Blob([head, blob.slice(headLen)], { type: blob.type || 'image/jpeg' });
+      } catch (e) { return blob; }
+    }
+    try { const dm = localStorage.getItem('dpf_date'); if (dm) { const el = document.querySelector('input[name=gdate][value=' + dm + ']'); if (el) el.checked = true; } } catch (e) { }
+    document.querySelectorAll('input[name=gdate]').forEach(r => r.addEventListener('change', () => { try { localStorage.setItem('dpf_date', dateMode()); } catch (e) { } }));
+
     async function getImage(f, key, size) {
       if (f.thumbnailLink) {
         try { return await loadImg(thumbAt(f, size), true); } catch (e) { }
@@ -2453,7 +2679,7 @@
     });
     $('clearSelfies').addEventListener('click', () => {
       selfieDescs.length = 0; metaA.length = 0; $('selfieErr').textContent = '';
-      if (user) removeAvatar(user.uid);
+      if (user) { removeAvatar(user.uid); clearSnapshot(); }
       renderSelfies(); persistFace();
       scored = []; searched = false; render();
     });
@@ -2477,10 +2703,15 @@
       if (user && m) { try { localStorage.setItem('dpf_avatar_' + user.uid, m.thumb); } catch (e) { } }
     }
     function removeAvatar(uid) { if (uid) { try { localStorage.removeItem('dpf_avatar_' + uid); } catch (e) { } } }
+    function menuItems() {
+      const items = [['Use a different selfie', () => go('selfie')], ['Sign out', signOutNow], ['Delete my saved data', forgetMe]];
+      if (!isStandalone()) items.splice(1, 0, ['Install this app', installApp]);
+      return items;
+    }
     function renderAcct() {
       const box = $('acct');
       box.innerHTML = '';
-      if (!CONFIG.FIREBASE || screen === 'login' || screen === 'admin' || !fb) { box.hidden = true; return; }
+      if (!CONFIG.FIREBASE || screen === 'login' || screen === 'admin' || (!fb && !(user && user.cached))) { box.hidden = true; return; }
       box.hidden = false;
       if (!user) {
         const b = document.createElement('button'); b.className = 'btn line sm'; b.type = 'button'; b.textContent = 'Sign in';
@@ -2496,7 +2727,7 @@
       if (menuOpen) {
         const m = document.createElement('div'); m.className = 'menu';
         const who = document.createElement('div'); who.className = 'who'; who.textContent = user.displayName || user.email || 'Signed in'; m.appendChild(who);
-        for (const [label, fn] of [['Use a different selfie', () => go('selfie')], ['Sign out', () => fb.auth.signOut()], ['Delete my saved data', forgetMe]]) {
+        for (const [label, fn] of menuItems()) {
           const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = () => { menuOpen = false; renderAcct(); fn(); }; m.appendChild(b);
         }
         box.appendChild(m);
@@ -2520,28 +2751,29 @@
     }
     const userDoc = () => fb.db.collection(USERS).doc(user.uid);
     async function onUser(u) {
+      await restorePromise;
       authReady = true;
-      const was = user;
-      user = u; lastSeenSaved = false; prevLastSeen = 0; menuOpen = false;
+      const was = user, keep = restored;
+      user = u; lastSeenSaved = false; if (!keep) prevLastSeen = 0; menuOpen = false;
       updateLogin(); renderAcct();
       if (!u) {
         loadLocalHidden();
         if (was) {   // signed out: clear everything personal and return to the first screen
-          removeAvatar(was.uid);
-          selfieDescs.length = 0; selfieDescsB.length = 0; metaA.length = 0; metaB.length = 0;
-          scored = []; searched = false; sel.clear(); renderSelfies();
+          clearLocalSession(was.uid); resetPersonal();
           if (screen !== 'admin') go('login');
-        }
-        render();
+        } else render();
         return;
       }
+      try { localStorage.setItem('dpf_last', JSON.stringify({ uid: u.uid, displayName: u.displayName || '', email: u.email || '' })); } catch (e) { }
       try {
         const snap = await userDoc().get();
         const d = snap.exists ? snap.data() : {};
-        prevLastSeen = d.lastSeen || 0;
-        if (d.hidden && d.hidden.length) hidden = new Set(d.hidden);
-        if (selfieDescs.length) {   // a selfie was added before signing in: keep it on the account
-          persistFace(); saveAvatar(); renderAcct();
+        if (!keep) prevLastSeen = d.lastSeen || 0;
+        if (d.hidden && d.hidden.length) hidden = new Set([...hidden, ...d.hidden]);
+        if (keep && !(d.faces && d.faces.length)) { clearLocalSession(u.uid); resetPersonal(); go('selfie'); return; }   // account data was deleted elsewhere
+        if (selfieDescs.length) {   // a selfie is already here (added before signing in, or restored from this device)
+          if (!keep) persistFace();
+          saveAvatar(); renderAcct();
           if (screen === 'login') { go('results'); if (FAMILY && !searched) runFind(); }
         } else if (d.faces && d.faces.length && d.model === MODEL_TAG) {
           selfieDescs = d.faces.map(dec); metaA = selfieDescs.map(() => ({ thumb: null }));
@@ -2553,6 +2785,71 @@
         }
       } catch (e) { setErr('Could not load your saved data (' + (e.message || e.code) + ').'); if (screen === 'login') go('selfie'); }
     }
+
+    /* ---- remember the last results on this device so re-opening is instant ---- */
+    const pickF = f => ({ id: f.id, name: f.name, mimeType: f.mimeType, size: f.size, createdTime: f.createdTime, webViewLink: f.webViewLink, thumbnailLink: f.thumbnailLink });
+    async function cacheThumbs() {
+      const list = [...scored].sort((a, b) => a.d - b.d).slice(0, 150).filter(x => !thumbCache.has(x.f.id) && x.f.thumbnailLink);
+      let i = 0;
+      await Promise.all(Array.from({ length: 5 }, async () => {
+        while (i < list.length) {
+          const x = list[i++];
+          try { const r = await fetch(thumbAt(x.f, 400)); if (r.ok) thumbCache.set(x.f.id, await r.blob()); } catch (e) { }
+        }
+      }));
+    }
+    async function saveSnapshot() {
+      if (!user || !selfieDescs.length || !searched) return;
+      try {
+        await cacheThumbs();
+        const best = [...scored].sort((a, b) => a.d - b.d).slice(0, 150);
+        const thumbs = {};
+        for (const x of best) { const b = thumbCache.get(x.f.id); if (b) thumbs[x.f.id] = b; }
+        await idbSet('snap-' + user.uid, { v: 1, model: MODEL_TAG, savedAt: Date.now(), visitAt: visitAt || Date.now(), faces: selfieDescs.map(enc), hidden: [...hidden], thr: $('thr').value, sort: $('sortBy').value, items: best.map(x => ({ f: pickF(x.f), d: x.d })), thumbs });
+        localStorage.setItem('dpf_last', JSON.stringify({ uid: user.uid, displayName: user.displayName || '', email: user.email || '' }));
+      } catch (e) { }
+    }
+    function saveSnapshotSoon() { clearTimeout(snapTimer); snapTimer = setTimeout(saveSnapshot, 1200); }
+    function clearSnapshot() { clearTimeout(snapTimer); if (user) idbDel('snap-' + user.uid).catch(() => { }); }
+    function clearLocalSession(uid) {
+      clearTimeout(snapTimer);
+      if (uid) { idbDel('snap-' + uid).catch(() => { }); removeAvatar(uid); }
+      try { localStorage.removeItem('dpf_last'); } catch (e) { }
+      thumbCache.clear();
+    }
+    function resetPersonal() {
+      selfieDescs.length = 0; selfieDescsB.length = 0; metaA.length = 0; metaB.length = 0;
+      scored = []; searched = false; sel.clear(); renderedIds = new Set(); restored = false;
+      renderSelfies(); render();
+    }
+    async function tryRestoreSnapshot() {
+      if (!(FAMILY && CONFIG.FIREBASE)) return false;
+      let last = null;
+      try { last = JSON.parse(localStorage.getItem('dpf_last') || 'null'); } catch (e) { }
+      if (!last || !last.uid) return false;
+      let snap = null;
+      try { snap = await idbGet('snap-' + last.uid); } catch (e) { }
+      if (!snap || snap.model !== MODEL_TAG || !snap.faces || !snap.faces.length || !snap.items || Date.now() - snap.savedAt > 30 * 86400e3) return false;
+      user = { uid: last.uid, displayName: last.displayName, email: last.email, cached: true };
+      selfieDescs = snap.faces.map(dec); metaA = selfieDescs.map(() => ({ thumb: null }));
+      hidden = new Set(snap.hidden || []); prevLastSeen = snap.visitAt || 0; visitAt = snap.visitAt || 0;
+      for (const [id, b] of Object.entries(snap.thumbs || {})) thumbCache.set(id, b);
+      scored = snap.items.map(it => ({ f: it.f, d: it.d })); searched = true;
+      if (snap.thr) $('thr').value = snap.thr;
+      if (snap.sort) $('sortBy').value = snap.sort;
+      renderedIds = new Set(scored.map(x => x.f.id));   // show instantly, no "developing" fade
+      restored = true;
+      renderSelfies(); render(); go('results');
+      setStatus(navigator.onLine === false ? 'You are offline. Showing your saved photos.' : 'Checking for new photos…');
+      return true;
+    }
+    function signOutNow() {
+      if (fb) { fb.auth.signOut(); return; }
+      const was = user; user = null;
+      clearLocalSession(was && was.uid); resetPersonal();
+      authReady = true; updateLogin(); renderAcct(); go('login');
+    }
+
     let persistTimer = null;
     function persistFace() {
       if (!user || !fb) return;
@@ -2564,13 +2861,16 @@
     function persistHidden() {
       if (user && fb) userDoc().set({ hidden: [...hidden] }, { merge: true }).catch(() => { });
       else { try { localStorage.setItem('dpf_hidden', JSON.stringify([...hidden])); } catch (e) { } }
+      saveSnapshotSoon();
     }
     function loadLocalHidden() { try { hidden = new Set(JSON.parse(localStorage.getItem('dpf_hidden') || '[]')); } catch (e) { hidden = new Set(); } }
     async function forgetMe() {
-      if (!user || !confirm('Delete your saved face and settings from this account?')) return;
+      if (!user) return;
+      if (!fb) return setErr('Still connecting to your account. Try again in a moment.');
+      if (!confirm('Delete your saved face and settings from this account?')) return;
       try {
         await userDoc().delete();
-        removeAvatar(user.uid);
+        clearLocalSession(user.uid);
         selfieDescs.length = 0; metaA.length = 0; hidden = new Set(); prevLastSeen = 0;
         renderSelfies(); scored = []; searched = false; render();
         setStatus('Your saved data was deleted.');
@@ -2597,12 +2897,14 @@
       $('grid').innerHTML = '';
       hits.forEach((h, i) => {
         const d = document.createElement('div');
-        d.className = 'tile'; d.dataset.i = i;
+        const settled = renderedIds.has(h.f.id);
+        d.className = 'tile' + (settled ? ' settled' : ''); d.dataset.i = i;
         d.style.setProperty('--d', Math.min(i, 14) * 60 + 'ms');
-        const src = h.f.thumbnailLink ? thumbAt(h.f, 400) : '';
-        d.innerHTML = `<div class="ph"><img src="${src}" alt="" onload="this.classList.add('on');this.parentNode.classList.add('loaded')" onerror="this.parentNode.classList.add('loaded')"></div><div class="chk${sel.has(h.f.id) ? ' on' : ''}" role="checkbox" aria-label="Select photo"></div>${isNew(h) ? '<span class="newtag">New</span>' : ''}<span class="pct">${((1 - h.d) * 100).toFixed(0)}%</span>`;
+        const src = thumbSrc(h.f);
+        d.innerHTML = `<div class="ph${settled ? ' loaded' : ''}"><img src="${src}" alt="" onload="this.classList.add('on');this.parentNode.classList.add('loaded')" onerror="this.parentNode.classList.add('loaded')"></div><div class="chk${sel.has(h.f.id) ? ' on' : ''}" role="checkbox" aria-label="Select photo"></div>${isNew(h) ? '<span class="newtag">New</span>' : ''}<span class="pct">${((1 - h.d) * 100).toFixed(0)}%</span>`;
         $('grid').appendChild(d);
       });
+      renderedIds = new Set(hits.map(h => h.f.id));
       const nNew = hits.filter(isNew).length;
       $('newBanner').hidden = !(user && nNew);
       if (nNew) $('newBanner').textContent = `${nNew} new photo${nNew === 1 ? '' : 's'} of you since your last visit`;
@@ -2627,15 +2929,15 @@
       if (e.target.tagName === 'IMG' && !render.relisted) { render.relisted = true; relist().then(render).catch(() => { }).finally(() => setTimeout(() => { render.relisted = false; }, 60000)); }
     }, true);
 
-    async function runFind() {
+    async function runFind(silent) {
       if (!selfieDescs.length) return setErr('Add at least one selfie with a detectable face.');
       go('results');
       if (FAMILY && indexLoading) {   // index still loading: queue the search quietly
         pendingFind = true;
-        setLoadText('Almost ready. Your photos appear as soon as the index finishes loading.');
-        $('gridLoad').hidden = false;
+        if (!silent) { setLoadText('Almost ready. Your photos appear as soon as the index finishes loading.'); $('gridLoad').hidden = false; }
         return;
       }
+      if (silent) { await runFindInner(); return; }   // results are already on screen: refresh them without a spinner
       showLoad('Searching your photos…');
       try { await runFindInner(); } finally { hideLoad(); }
     }
@@ -2671,7 +2973,11 @@
           setProg(100);
           setStatus(`Searched ${index.size} indexed photos.`);
           render();
-          if (user && fb && !lastSeenSaved) { lastSeenSaved = true; userDoc().set({ lastSeen: Date.now() }, { merge: true }).catch(() => { }); }
+          if (!lastSeenSaved) {
+            visitAt = Date.now();
+            if (user && fb) { lastSeenSaved = true; userDoc().set({ lastSeen: visitAt }, { merge: true }).catch(() => { }); }
+          }
+          saveSnapshotSoon();
         });
       } catch (e) { setErr(e.message); }
       setBusy(false); updateIdxInfo();
@@ -2744,14 +3050,14 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     }
     const fmtMB = b => b >= 1e9 ? (b / 1e9).toFixed(2) + ' GB' : (b / 1e6).toFixed(b >= 1e7 ? 0 : 1) + ' MB';
-    async function fetchFile(f, mode, onBytes, signal) {
+    async function fetchFile(f, mode, onBytes, signal, onState) {
       if (mode === 'web') {
         try {
           const r = await fetch(thumbAt(f, 2000), { signal });
           if (r.ok) return { blob: await readBlob(r, 0, onBytes), name: f.name.replace(/\.[^.]+$/, '') + '.jpg' };
         } catch (e) { if (e && e.name === 'AbortError') throw e; }
       }
-      return { blob: await fetchOriginal(f, onBytes, signal), name: f.name };
+      return { blob: await fetchOriginal(f, onBytes, signal, onState), name: f.name };
     }
 
     /* progress popup */
@@ -2797,11 +3103,31 @@
     $('dtClose').addEventListener('click', toastHide);
 
     let dlAbort = null;
+    async function nativeDownload(list) {
+      dlBusy = true; updateDlBtn(); $('vdl').disabled = true;
+      toastShow(list.length === 1 ? 'Starting your download' : `Starting ${list.length} downloads`, 'Handing over to your browser…');
+      try {
+        const stamp = exifStamp(new Date());
+        for (let i = 0; i < list.length; i++) {
+          const f = list[i], u = new URL(CONFIG.DOWNLOAD_PROXY);
+          u.searchParams.set('id', f.id); u.searchParams.set('name', f.name); u.searchParams.set('date', dateMode()); u.searchParams.set('ts', stamp);
+          const a = document.createElement('a'); a.href = u.href; a.download = f.name; a.rel = 'noopener';
+          document.body.appendChild(a); a.click(); a.remove();
+          toastProgress((i + 1) / list.length, null, 0, `Started ${i + 1} of ${list.length}`);
+          if (i < list.length - 1) await sleep(900);
+        }
+        toastDone(list.length === 1 ? 'Download started' : `${list.length} downloads started`, 'Your browser keeps downloading even if you leave this page. Check its downloads notification for progress.');
+      } catch (e) { toastFail((e && e.message) || 'Could not start the download.'); }
+      dlBusy = false; updateDlBtn(); $('vdl').disabled = false;
+    }
     $('dlCancel').addEventListener('click', () => { dlCancel = true; if (dlAbort) dlAbort.abort(); });
 
     async function startDownload(list, mode) {
       if (dlBusy || !list.length) return;
+      if (mode === 'orig' && CONFIG.DOWNLOAD_PROXY) return nativeDownload(list);
       dlBusy = true; dlCancel = false; dlAbort = new AbortController(); const sig = dlAbort.signal;
+      const onState = msg => { $('dtSub').textContent = msg; };
+      const stampIt = async r => (mode === 'orig' && dateMode() === 'today') ? { blob: await restampBlob(r.blob), name: r.name } : r;
       updateDlBtn(); $('vdl').disabled = true;
       setErr('');
       toastShow(list.length === 1 ? 'Downloading ' + list[0].name : `Downloading ${list.length} photos`, 'Getting started…');
@@ -2811,7 +3137,8 @@
         await withWakeLock(async () => {
           await freshen();
           if (list.length === 1) {
-            const r = await fetchFile(list[0], mode, (got, tot) => toastProgress(tot ? got / tot : null, got, tot), sig);
+            let r = await fetchFile(list[0], mode, (got, tot) => toastProgress(tot ? got / tot : null, got, tot), sig, onState);
+            r = await stampIt(r);
             saveBlob(r.blob, r.name);
             toastDone('Saved ' + r.name);
           } else {
@@ -2831,12 +3158,13 @@
             for (let i = 0; i < list.length && !dlCancel; i++) {
               const label = `Photo ${i + 1} of ${list.length}`;
               try {
-                const r = await fetchFile(list[i], mode, (got, tot) => {
+                let r = await fetchFile(list[i], mode, (got, tot) => {
                   const cur = doneBytes + got;
                   const frac = totalBytes ? cur / totalBytes : (i + (tot ? got / tot : 0)) / list.length;
                   toastProgress(frac, totalBytes ? cur : null, totalBytes, label);
-                }, sig);
+                }, sig, onState);
                 doneBytes += r.blob.size;
+                r = await stampIt(r);
                 if (used + r.blob.size > budget && count) await flush();
                 let nm = r.name, k = 1;
                 while (names.has(nm)) nm = r.name.replace(/(\.[^.]*)?$/, `-${k++}$1`);
@@ -2967,6 +3295,33 @@
     updateIdxInfo();
     render();
 
+    /* ---------- install on a phone ---------- */
+    let installEvt = null;
+    const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const inAppBrowser = () => /FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|; wv\)/i.test(navigator.userAgent);
+    function updateInstallUI() { const show = !isStandalone(); document.querySelectorAll('[data-install]').forEach(el => { el.hidden = !show; }); }
+    function openInstallSheet() {
+      const ios = isIOS();
+      $('installSteps').innerHTML = ios
+        ? '<li>Tap the <b>Share</b> button <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4M6 11H5v9h14v-9h-1"/></svg> in Safari, at the bottom or top of the screen.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li>'
+        : '<li>Open your browser menu (the three dots).</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Confirm. The Photo Finder icon appears with your other apps.</li>';
+      $('inAppWarn').hidden = !inAppBrowser();
+      $('installSheet').hidden = false;
+    }
+    async function installApp() {
+      if (installEvt) { const e = installEvt; installEvt = null; e.prompt(); try { await e.userChoice; } catch (err) { } updateInstallUI(); return; }
+      openInstallSheet();
+    }
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; updateInstallUI(); });
+    window.addEventListener('appinstalled', () => { installEvt = null; updateInstallUI(); });
+    document.querySelectorAll('[data-install]').forEach(b => b.addEventListener('click', installApp));
+    $('installClose').addEventListener('click', () => { $('installSheet').hidden = true; });
+    $('installSheet').addEventListener('click', e => { if (e.target === $('installSheet')) $('installSheet').hidden = true; });
+    updateInstallUI();
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { }); });
+
+    const restorePromise = (async () => { try { return await tryRestoreSnapshot(); } catch (e) { return false; } })();
     if (LOCKED && CONFIG.INDEX_FOLDER_URL) {
       indexLoading = true;
       setStatus('Loading the photo index in the background…');
@@ -2983,17 +3338,21 @@
         } catch (e) { setErr(e.message); }
         finally {
           indexLoading = false; updateIdxInfo();
+          const wasRestored = await restorePromise;
           if (pendingFind) {   // a selfie was added while the index was still loading
             pendingFind = false;
             if (!loadCount) $('gridLoad').hidden = true;
             if (selfieDescs.length) runFind();
-          }
+          } else if (wasRestored && selfieDescs.length) runFind(true);   // refresh the instantly-shown results quietly
         }
       })();
     }
-    if (!LOCKED || ADMIN) go('admin');
-    else if (CONFIG.FIREBASE) { go('login'); updateLogin(); setTimeout(() => { if (!authReady) { authReady = true; updateLogin(); } }, 6000); }
-    else go('selfie');
+    restorePromise.then(ok => {
+      if (ok) return;
+      if (!LOCKED || ADMIN) go('admin');
+      else if (CONFIG.FIREBASE) { go('login'); updateLogin(); setTimeout(() => { if (!authReady) { authReady = true; updateLogin(); } }, 6000); }
+      else go('selfie');
+    });
     initFirebase();
     // warm up the face tools shortly after the page appears (not needed if a saved face is used)
 
