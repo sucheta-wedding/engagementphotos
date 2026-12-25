@@ -2,6 +2,7 @@
 // next to index.html. You can replace index.html any time without touching these settings.
 window.APP_CONFIG = {
   FOLDER_URL: 'https://drive.google.com/drive/folders/1i_97UCWLPDEoXfIsuCm50LBIlHj3z8aK?usp=drive_link',        // the photographer's folder link
+  FOLDER_URLS: ['https://drive.google.com/drive/folders/11DkYp33XHd6Q7O24inup3gvZ4LYorIkL?usp=drive_link'],
   API_KEY: 'AIzaSyBR4pazFigbnRZG8TTRhQ_URQeCNQg8ano',           // Google API key (Drive API)
   INDEX_FOLDER_URL: 'https://drive.google.com/drive/folders/1ho8quemf81-d6rRau92_ZgVMc-W_mC-w?usp=drive_link',  // YOUR "indexfolder" link in Drive (shared: anyone with the link can view)
   CLIENT_ID: '954437906602-bu1lnll86p1dlpegt684q775eke80r04.apps.googleusercontent.com',          // Google OAuth client ID, only needed by you (admin) to save the index
