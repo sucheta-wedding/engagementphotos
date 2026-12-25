@@ -428,6 +428,83 @@
       }
     }
 
+    .or {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 2px 0
+    }
+
+    .or::before,
+    .or::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--line)
+    }
+
+    .emailform {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      text-align: left
+    }
+
+    .emailform input {
+      width: 100%;
+      min-height: 50px;
+      padding: 0 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--fg);
+      font: inherit
+    }
+
+    .emailform input::placeholder {
+      color: var(--muted)
+    }
+
+    .emailform .pw {
+      position: relative
+    }
+
+    .emailform .pw input {
+      padding-right: 70px
+    }
+
+    .emailform .pw .linkbtn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px
+    }
+
+    .emailform .row {
+      justify-content: space-between;
+      gap: 4px
+    }
+
+    .emailform .row .linkbtn {
+      font-size: 14px;
+      padding: 6px 2px
+    }
+
+    .okmsg {
+      color: #7fe0ae;
+      font-size: 14px;
+      margin-top: 10px
+    }
+
+    .okmsg:empty {
+      display: none
+    }
+
     .wait {
       display: flex;
       align-items: center;
@@ -1505,9 +1582,21 @@
             </svg>
             Continue with Google
           </button>
+          <div class="or" id="orRow"><span>or</span></div>
+          <button class="btn line" id="emailToggle" type="button" disabled>Use email and password</button>
+          <form class="emailform" id="emailForm" hidden novalidate>
+            <input id="em" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false"
+              placeholder="Email address" aria-label="Email address">
+            <div class="pw"><input id="pw" type="password" autocomplete="current-password" placeholder="Password"
+                aria-label="Password"><button class="linkbtn" id="pwShow" type="button">Show</button></div>
+            <button class="btn" id="emailGo" type="submit">Sign in</button>
+            <div class="row"><button class="linkbtn" id="emailMode" type="button">New here? Create an
+                account</button><button class="linkbtn" id="forgot" type="button">Forgot password?</button></div>
+          </form>
           <button class="linkbtn" id="skipLogin" type="button">Continue without signing in</button>
           <button class="linkbtn install" data-install type="button" hidden>Install on your phone</button>
         </div>
+        <p class="okmsg" id="lmsg"></p>
         <p class="err" id="lerr"></p>
         <p class="fine" id="privacy"></p>
       </div>
@@ -1665,7 +1754,7 @@
         </div>
         <div class="panel" id="card1">
           <h2>Drive folder</h2>
-          <label for="folder">Folder link</label>
+          <label for="folder">Folder link (paste more than one, separated by a space)</label>
           <input type="text" id="folder" placeholder="https://drive.google.com/drive/folders/...">
           <label for="key">Google API key (saved in this browser only)</label>
           <input type="password" id="key" placeholder="AIza...">
@@ -1686,6 +1775,7 @@
           <div class="status" id="idxInfo" style="margin-top:6px">No index loaded yet.</div>
           <div class="row" style="margin-top:14px">
             <button class="btn sm" id="build" type="button">Build / update index</button>
+            <button class="btn line sm" id="rebuild" type="button">Rebuild from scratch</button>
             <button class="btn line sm" id="stop" type="button" disabled>Stop</button>
             <button class="btn line sm" id="checkNew" type="button">Check for new photos</button>
             <button class="btn line sm" id="dl" type="button" disabled>Download index</button>
@@ -1710,6 +1800,9 @@
           </div>
           <div class="status" id="status">Waiting.</div>
           <div class="err" id="err"></div>
+          <div class="note">"Build / update" only scans photos that are not in the index yet. "Rebuild from scratch"
+            throws the index away and scans every photo again. The saved copy in Drive is only replaced once a full
+            rebuild has finished.</div>
           <div class="note" id="modelsNote"></div>
         </div>
       </div>
@@ -1777,13 +1870,18 @@
        SETTINGS come from config.js (so you can replace this page freely).
        ===================================================================== */
     const CONFIG = Object.assign({
-      FOLDER_URL: '', API_KEY: '', INDEX_FOLDER_URL: '', CLIENT_ID: '',
+      FOLDER_URL: '', FOLDER_URLS: [], API_KEY: '', INDEX_FOLDER_URL: '', CLIENT_ID: '',
       MODEL: 'faceapi', MIN_FACE: 40, FIREBASE: null
     }, window.APP_CONFIG || {});
-    const LOCKED = !!(CONFIG.FOLDER_URL && CONFIG.API_KEY);
+    const CFG_FOLDERS = [].concat(CONFIG.FOLDER_URL || [], CONFIG.FOLDER_URLS || []).map(String).filter(Boolean);
+    const LOCKED = !!(CFG_FOLDERS.length && CONFIG.API_KEY);
     const ADMIN = location.hash === '#admin';
     const FAMILY = LOCKED && !!CONFIG.INDEX_FOLDER_URL && !ADMIN;
-    const getFolder = () => CONFIG.FOLDER_URL || $('folder').value;
+    // every photo folder to search (one or more Drive links, from config.js or typed into the admin box)
+    function folderIds() {
+      const raw = LOCKED ? CFG_FOLDERS : String($('folder').value || '').split(/[\s,;]+/);
+      return [...new Set(raw.map(x => folderId(x)).filter(Boolean))];
+    }
     const getKey = () => (CONFIG.API_KEY || $('key').value).trim();
 
     const MODELS = {
@@ -1812,7 +1910,7 @@
     let indexLoading = false, pendingFind = false, searched = false;
     let dlBusy = false, dlCancel = false;
     let user = null, fb = null, prevLastSeen = 0, lastSeenSaved = false;
-    let restored = false, visitAt = 0, snapTimer = null, renderedIds = new Set(), activeAbort = null;
+    let remoteCount = 0, thrTouched = false, restored = false, visitAt = 0, snapTimer = null, renderedIds = new Set(), activeAbort = null;
     const thumbCache = new Map(), thumbUrls = new Map();
     const STALL_MS = CONFIG.STALL_MS || 20000;
 
@@ -1907,6 +2005,7 @@
       for (const n of ['login', 'selfie', 'results', 'admin']) $('s-' + n).hidden = n !== name;
       document.body.dataset.theme = THEMES[name];
       setThemeColor(name);
+      if (name === 'login') resetEmailForm();
       $('appbar').hidden = name === 'login';
       $('toAdmin').hidden = !((ADMIN || !LOCKED) && name !== 'admin');
       $('steps').hidden = name === 'admin';
@@ -1922,7 +2021,64 @@
     $('newSelfie').addEventListener('click', () => go('selfie'));
     $('skipLogin').addEventListener('click', () => go('selfie'));
     $('googleBtn').addEventListener('click', () => signIn());
+    /* ---------- email and password ---------- */
+    let emailMode = 'signin';
+    function setEmailMode(m) {
+      emailMode = m;
+      $('emailGo').textContent = m === 'signin' ? 'Sign in' : 'Create account';
+      $('emailMode').textContent = m === 'signin' ? 'New here? Create an account' : 'Already have an account? Sign in';
+      $('pw').autocomplete = m === 'signin' ? 'current-password' : 'new-password';
+      $('pw').placeholder = m === 'signin' ? 'Password' : 'Choose a password (6 or more characters)';
+      $('lerr').textContent = ''; $('lmsg').textContent = '';
+    }
+    function authMessage(e) {
+      const c = (e && e.code) || '';
+      if (c === 'auth/invalid-email') return 'That email address does not look right.';
+      if (['auth/user-not-found', 'auth/wrong-password', 'auth/invalid-credential', 'auth/invalid-login-credentials'].includes(c)) return 'The email or password is not right. If you normally use Google, tap Continue with Google instead.';
+      if (c === 'auth/email-already-in-use') return 'There is already an account with this email. Try signing in, or use Continue with Google.';
+      if (c === 'auth/weak-password') return 'Choose a longer password, at least 6 characters.';
+      if (c === 'auth/too-many-requests') return 'Too many tries. Wait a few minutes and try again.';
+      if (c === 'auth/network-request-failed') return 'No connection. Check your internet and try again.';
+      if (c === 'auth/operation-not-allowed') return 'Email sign-in is not switched on yet. Ask the person who set this up to enable Email/Password in Firebase.';
+      if (c === 'auth/user-disabled') return 'This account has been disabled.';
+      return 'Could not sign in' + (c ? ' (' + c + ')' : '') + '.';
+    }
+    $('emailToggle').addEventListener('click', () => { $('emailForm').hidden = false; $('emailToggle').hidden = true; $('orRow').hidden = true; setEmailMode('signin'); $('em').focus(); });
+    $('emailMode').addEventListener('click', () => setEmailMode(emailMode === 'signin' ? 'create' : 'signin'));
+    $('pwShow').addEventListener('click', () => { const show = $('pw').type === 'password'; $('pw').type = show ? 'text' : 'password'; $('pwShow').textContent = show ? 'Hide' : 'Show'; });
+    $('emailForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      $('lerr').textContent = ''; $('lmsg').textContent = '';
+      if (!fb) return;
+      const email = $('em').value.trim(), pass = $('pw').value;
+      if (!/^\S+@\S+\.\S+$/.test(email)) { $('lerr').textContent = 'Enter a valid email address.'; $('em').focus(); return; }
+      if (pass.length < 6) { $('lerr').textContent = 'Use a password of at least 6 characters.'; $('pw').focus(); return; }
+      $('emailGo').disabled = true;
+      try {
+        if (emailMode === 'signin') await fb.auth.signInWithEmailAndPassword(email, pass);
+        else await fb.auth.createUserWithEmailAndPassword(email, pass);
+      } catch (err) {
+        $('lerr').textContent = authMessage(err);
+        if (err && err.code === 'auth/email-already-in-use') setEmailMode('signin');
+      }
+      $('emailGo').disabled = false;
+    });
+    $('forgot').addEventListener('click', async () => {
+      $('lerr').textContent = ''; $('lmsg').textContent = '';
+      const email = $('em').value.trim();
+      if (!/^\S+@\S+\.\S+$/.test(email)) { $('lerr').textContent = 'Type your email address above first, then tap Forgot password.'; $('em').focus(); return; }
+      if (!fb) return;
+      try { await fb.auth.sendPasswordResetEmail(email); }
+      catch (err) { if (!err || err.code !== 'auth/user-not-found') { $('lerr').textContent = authMessage(err); return; } }
+      $('lmsg').textContent = 'If there is an account for ' + email + ', a reset link is on its way. Check your spam folder too.';
+    });
+    function resetEmailForm() {   // every time the login screen appears: closed form, no leftover password or messages
+      $('emailForm').hidden = true; $('emailToggle').hidden = false; $('orRow').hidden = false;
+      $('pw').value = ''; $('pw').type = 'password'; $('pwShow').textContent = 'Show'; $('em').value = '';
+      $('lerr').textContent = ''; $('lmsg').textContent = '';
+    }
     function updateLogin() {
+      $('emailToggle').disabled = !fb; $('emailGo').disabled = !fb;
       if (authReady && !user && CONFIG.FIREBASE && FAMILY && !updateLogin.warm) { updateLogin.warm = true; setTimeout(() => { if (!modelsReady && (screen === 'login' || screen === 'selfie')) ensureModels().catch(() => { }); }, 1500); }
       $('loginWait').hidden = authReady;
       $('loginBody').hidden = !authReady;
@@ -2078,7 +2234,7 @@
     function serialize() {
       const photos = {};
       for (const [id, faces] of index) photos[id] = faces.map(enc);
-      return JSON.stringify({ v: INDEX_V, model: MODEL_TAG, folder: folderId(getFolder()) || '', updated: new Date().toISOString(), photos });
+      return JSON.stringify({ v: INDEX_V, model: MODEL_TAG, folder: folderIds().join(','), updated: new Date().toISOString(), photos });
     }
     function mergeIndex(obj) {
       if (!obj || !obj.photos || (obj.v !== 1 && obj.v !== 2)) throw new Error('Not a valid index file.');
@@ -2127,7 +2283,8 @@
       parts.push(index.size ? `Saved index: ${index.size} photos` + (remoteModified ? `, last saved ${fmtDate(remoteModified)}` : ', not saved to Drive yet') : 'No saved index loaded.');
       if (listing.length) {
         const missing = listing.filter(f => !index.has(f.id)).length;
-        parts.push(`Folder: ${listing.length} photos, ${missing} not indexed yet${missing ? ' (click Build / update index)' : ''}.`);
+        const nf = folderIds().length;
+        parts.push(`${nf > 1 ? nf + ' folders' : 'Folder'}: ${listing.length} photos, ${missing} not indexed yet${missing ? ' (click Build / update index)' : ''}.`);
       }
       $('adminStats').textContent = parts.join('  ·  ');
     }
@@ -2159,8 +2316,8 @@
       for (const f of files) {
         try {
           const obj = JSON.parse(await f.text());
-          const fid = folderId(getFolder());
-          if (obj.folder && fid && obj.folder !== fid) setErr('Warning: ' + f.name + ' was built for a different folder link.');
+          const ids = folderIds();
+          if (obj.folder && ids.length && !String(obj.folder).split(',').some(x => ids.includes(x))) setErr('Warning: ' + f.name + ' was built for different folder links.');
           total += mergeIndex(obj);
         } catch (err) { setErr(f.name + ': ' + err.message); }
       }
@@ -2234,18 +2391,22 @@
         pump();
       });
     }
-    async function listFolder(id, key) {
-      const out = [];
-      await listAll(id, key, out);
+    let listWarn = '';
+    async function listFolder(ids, key) {
+      ids = [].concat(ids);
+      const out = [], failures = [];
+      await Promise.all(ids.map(id => listAll(id, key, out).catch(e => { failures.push(e); })));
       if (stopFlag) throw new Error('Stopped while listing the folder.');
-      if (!out.length) throw new Error('No photos found. Is the folder public ("Anyone with the link")?');
-      out.sort((a, b) => a.id < b.id ? -1 : 1);
-      listing = out; listingAt = Date.now();
-      return out;
+      if (!out.length) { if (failures.length) throw failures[0]; throw new Error('No photos found. Is the folder public ("Anyone with the link")?'); }
+      listWarn = failures.length ? `${failures.length} of ${ids.length} folders could not be read (${failures[0].message}). Showing the others.` : '';
+      const byId = new Map(out.map(f => [f.id, f]));   // the same file reached twice counts once
+      const all = [...byId.values()].sort((a, b) => a.id < b.id ? -1 : 1);
+      listing = all; listingAt = Date.now();
+      return all;
     }
     // refresh the listing (preview links expire after a while) and update photos already on screen
     async function relist() {
-      await listFolder(folderId(getFolder()), getKey());
+      await listFolder(folderIds(), getKey());
       const by = new Map(listing.map(f => [f.id, f]));
       for (const s of scored) { const nf = by.get(s.f.id); if (nf) s.f = nf; }
       updateAdminStats();
@@ -2430,48 +2591,66 @@
       return { done, skipped, total: files.length };
     }
     function preflight() {
-      const id = folderId(getFolder()), key = getKey();
-      if (!id) throw new Error(LOCKED ? 'The folder link in config.js is not valid.' : 'That does not look like a Drive folder link.');
+      const ids = folderIds(), key = getKey();
+      if (!ids.length) throw new Error(LOCKED ? 'The folder links in config.js are not valid.' : 'That does not look like a Drive folder link.');
       if (!key) throw new Error(LOCKED ? 'The API key in config.js is missing.' : 'Please paste your Google API key.');
       if (!LOCKED) { try { localStorage.setItem('dpf_key', key); localStorage.setItem('dpf_folder', $('folder').value); } catch (e) { } }
-      return { id, key };
+      return { ids, key };
     }
-    function setBusy(b) { busy = b; $('build').disabled = b; $('find').disabled = b; $('stop').disabled = !b; $('checkNew').disabled = b; }
+    function setBusy(b) { busy = b; $('build').disabled = b; $('rebuild').disabled = b; $('find').disabled = b; $('stop').disabled = !b; $('checkNew').disabled = b; }
 
-    $('build').addEventListener('click', async () => {
+    async function runBuild(scratch) {
       setErr(''); setProg(0);
       let ctx;
       try { ctx = preflight(); } catch (e) { return setErr(e.message); }
+      if (scratch) {
+        const ranged = ($('from').value || '').trim() || ($('to').value || '').trim();
+        if (!confirm(`This throws away the current index (${index.size} photos) and scans every photo again. It can take a long time.` + (ranged ? '\n\nYou set a photo range, so the new index will only hold those photos until you merge in the rest.' : '') + '\n\nContinue?')) return;
+      }
       if (ADMIN && CONFIG.CLIENT_ID && !haveToken()) { try { await requestToken(); } catch (e) { setErr(e.message + ' You can still build, then download the index.'); } }
       stopFlag = false; setBusy(true);
       try {
         await withWakeLock(async () => {
           setStatus('Loading face tools…');
           await ensureModels();
-          const files = await listFolder(ctx.id, ctx.key);
+          const files = await listFolder(ctx.ids, ctx.key);
+          if (listWarn) setErr(listWarn);
           const total = files.length;
           const from = Math.max(1, parseInt($('from').value) || 1), to = Math.min(total, parseInt($('to').value) || total);
           const inRange = files.slice(from - 1, to);
-          if (!inRange.length) throw new Error(`The range is empty. The folder has ${total} photos.`);
+          if (!inRange.length) throw new Error(`The range is empty. The folders have ${total} photos.`);
+          if (scratch) {   // start again: forget everything, including the copy kept in this browser
+            index = new Map(); lastSavedCount = 0; dirty = true;
+            try { await idbDel(IDX_KEY); } catch (e) { }
+            try { await idbDel('cache-' + IDX_NAME); } catch (e) { }
+            updateIdxInfo();
+          }
           const todo = inRange.filter(f => !index.has(f.id));
           if (!todo.length) { setProg(100); setStatus(`Index is up to date (${inRange.length} photos checked).`); return; }
           const r = await scanFiles(todo, ctx.key);
-          setStatus((stopFlag ? 'Stopped. ' : 'Done. ') + `Added ${r.done - r.skipped} photos to the index.`);
-          if (ADMIN && CONFIG.CLIENT_ID) {
+          const complete = !stopFlag && inRange.length === total;
+          setStatus((stopFlag ? 'Stopped. ' : 'Done. ') + `${scratch ? 'Scanned' : 'Added'} ${r.done - r.skipped} photos.`);
+          if (scratch && !complete) {   // never replace the good copy in Drive with a partial one
+            setStatus(stopFlag
+              ? 'Stopped. The new index is only partly built, so it was not saved to Drive. Click Build / update index to carry on from here.'
+              : 'Done. This index only covers the photo range you chose, so it was not saved to Drive. Download it and merge it with the other parts.');
+          } else if (ADMIN && CONFIG.CLIENT_ID) {
             try { if (!(await saveToDrive(false))) setStatus('Done. Click "Save index to Drive" to store it.'); }
             catch (e) { setErr(e.message + ' Click "Save index to Drive" to retry, or download the index.'); }
           } else if (dirty) setStatus('Done. Download the index to keep it.');
         });
       } catch (e) { setErr(e.message); }
       setBusy(false); updateIdxInfo();
-    });
+    }
+    $('build').addEventListener('click', () => runBuild(false));
+    $('rebuild').addEventListener('click', () => runBuild(true));
     $('stop').addEventListener('click', () => { stopFlag = true; });
     $('checkNew').addEventListener('click', async () => {
       setErr('');
       let ctx;
       try { ctx = preflight(); } catch (e) { return setErr(e.message); }
       stopFlag = false; setBusy(true);
-      try { await listFolder(ctx.id, ctx.key); const n = listing.filter(f => !index.has(f.id)).length; setStatus(`The folder has ${listing.length} photos. ${n} not indexed yet.`); }
+      try { await listFolder(ctx.ids, ctx.key); if (listWarn) setErr(listWarn); const n = listing.filter(f => !index.has(f.id)).length; setStatus(`${ctx.ids.length > 1 ? 'The folders have' : 'The folder has'} ${listing.length} photos. ${n} not indexed yet.`); }
       catch (e) { setErr(e.message); }
       setBusy(false); updateIdxInfo();
     });
@@ -2496,6 +2675,7 @@
         try { await idbSet('cache-' + IDX_NAME, { modified: meta.modifiedTime, text }); } catch (e) { }
       }
       mergeIndex(JSON.parse(text));
+      remoteCount = index.size;
       updateIdxInfo();
     }
 
@@ -2527,6 +2707,7 @@
       const fid = folderId(CONFIG.INDEX_FOLDER_URL || '');
       if (!fid) throw new Error('Add INDEX_FOLDER_URL in config.js.');
       if (!index.size) throw new Error('The index is empty, nothing to save.');
+      if (interactive && remoteCount && index.size < remoteCount * 0.9 && !confirm(`The index saved in Drive has ${remoteCount} photos but this one has only ${index.size}. Replace it anyway?`)) { setStatus('Not saved. The index in Drive was left as it is.'); return false; }
       if (!haveToken()) { if (!interactive) return false; await requestToken(); }
       setStatus('Saving index to your Drive folder…');
       const body = serialize();
@@ -2540,7 +2721,7 @@
         const mp = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`;
         await gfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body: mp });
       }
-      dirty = false; remoteModified = new Date().toISOString(); updateIdxInfo();
+      dirty = false; remoteModified = new Date().toISOString(); remoteCount = index.size; updateIdxInfo();
       setStatus('Index saved to your Drive folder.');
       return true;
     }
@@ -2805,7 +2986,7 @@
         const best = [...scored].sort((a, b) => a.d - b.d).slice(0, 150);
         const thumbs = {};
         for (const x of best) { const b = thumbCache.get(x.f.id); if (b) thumbs[x.f.id] = b; }
-        await idbSet('snap-' + user.uid, { v: 1, model: MODEL_TAG, savedAt: Date.now(), visitAt: visitAt || Date.now(), faces: selfieDescs.map(enc), hidden: [...hidden], thr: $('thr').value, sort: $('sortBy').value, items: best.map(x => ({ f: pickF(x.f), d: x.d })), thumbs });
+        await idbSet('snap-' + user.uid, { v: 1, model: MODEL_TAG, savedAt: Date.now(), visitAt: visitAt || Date.now(), faces: selfieDescs.map(enc), hidden: [...hidden], thr: thrTouched ? $('thr').value : null, sort: $('sortBy').value, items: best.map(x => ({ f: pickF(x.f), d: x.d })), thumbs });
         localStorage.setItem('dpf_last', JSON.stringify({ uid: user.uid, displayName: user.displayName || '', email: user.email || '' }));
       } catch (e) { }
     }
@@ -2835,7 +3016,7 @@
       hidden = new Set(snap.hidden || []); prevLastSeen = snap.visitAt || 0; visitAt = snap.visitAt || 0;
       for (const [id, b] of Object.entries(snap.thumbs || {})) thumbCache.set(id, b);
       scored = snap.items.map(it => ({ f: it.f, d: it.d })); searched = true;
-      if (snap.thr) $('thr').value = snap.thr;
+      if (snap.thr != null && parseFloat(snap.thr) !== 0.4) { $('thr').value = snap.thr; thrTouched = true; }   // 0.40 was the old default, so it does not count as a choice
       if (snap.sort) $('sortBy').value = snap.sort;
       renderedIds = new Set(scored.map(x => x.f.id));   // show instantly, no "developing" fade
       restored = true;
@@ -2922,7 +3103,7 @@
     }
     document.querySelectorAll('#seg button').forEach(b => b.addEventListener('click', () => { $('sortBy').value = b.dataset.v; render(); }));
     $('tuneBtn').addEventListener('click', () => { const open = $('tune').hidden; $('tune').hidden = !open; $('tuneBtn').setAttribute('aria-expanded', String(open)); });
-    $('thr').addEventListener('input', render);
+    $('thr').addEventListener('input', () => { thrTouched = true; render(); });
     $('sortBy').addEventListener('change', render);
     $('restoreHidden').addEventListener('click', () => { hidden = new Set(); persistHidden(); render(); });
     $('grid').addEventListener('error', e => {   // preview links expire: refresh them once
@@ -2952,7 +3133,7 @@
       try {
         await withWakeLock(async () => {
           await freshen();
-          const files = (FAMILY && listing.length) ? listing : await listFolder(ctx.id, ctx.key);
+          const files = (FAMILY && listing.length) ? listing : await listFolder(ctx.ids, ctx.key);
           if ($('autoupd').checked) {
             const todo = files.filter(f => !index.has(f.id));
             if (todo.length) {
@@ -2971,7 +3152,7 @@
           }
           searched = true;
           setProg(100);
-          setStatus(`Searched ${index.size} indexed photos.`);
+          setStatus(`Searched ${index.size} indexed photos.` + (FAMILY && listWarn ? ' Some photos could not be loaded.' : ''));
           render();
           if (!lastSeenSaved) {
             visitAt = Date.now();
@@ -3331,7 +3512,7 @@
           catch (e) { if (FAMILY) throw e; setErr('Could not load the saved index (' + e.message + '). You can load a file instead.'); }
           if (FAMILY || ADMIN) {
             stopFlag = false;
-            await listFolder(folderId(getFolder()), getKey());
+            await listFolder(folderIds(), getKey());
             updateAdminStats();
           }
           setStatus(FAMILY ? '' : 'Index loaded from Drive.');
